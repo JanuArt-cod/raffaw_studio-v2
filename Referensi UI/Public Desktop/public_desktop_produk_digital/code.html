@@ -1,0 +1,486 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produk Digital — Raffaw Studio | One Stop Creative &amp; Digital Solutions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PUBLIC DESKTOP HEADER (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-7xl mx-auto px-12 h-20 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Wordmark -->
+        <a href="#" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">R</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-display text-label-lg tracking-wider text-on-surface uppercase">RAFFAW STUDIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Creative &amp; Digital Solutions</span>
+          </div>
+        </a>
+
+        <!-- Wide Horizontal Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Beranda</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Tentang Kami</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Layanan</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Portofolio</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-on-surface border-b-2 border-primary py-1">Produk Digital</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Kontak</a>
+        </nav>
+
+        <!-- Primary Header Action -->
+        <div class="flex items-center gap-gutter-md">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary border border-primary rounded-sm px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:border-secondary">
+            <span data-design-text-token="label-lg">Ajukan Layanan</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. EDITORIAL HEADER & CATEGORY FILTERS -->
+      <section class="border-b border-border bg-surface">
+        <div class="max-w-7xl mx-auto px-12 pt-16 pb-10">
+          <div class="grid grid-cols-12 gap-gutter-xl items-end mb-12">
+            <div class="col-span-12 lg:col-span-7 flex flex-col gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted uppercase tracking-widest">
+                Katalog Produk Digital
+              </span>
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+                Aplikasi Web &amp; Perangkat Lunak Siap Pakai.
+              </h1>
+            </div>
+            <div class="col-span-12 lg:col-span-5 flex flex-col gap-gutter-sm border-l border-border pl-gutter-lg">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                Solusi perangkat lunak praktis yang dapat langsung digunakan oleh UMKM, sekolah, dan organisasi. Pembelian dilakukan secara aman melalui platform marketplace eksternal resmi kami (seperti Lynk.id).
+              </p>
+            </div>
+          </div>
+
+          <!-- Category Filters & Search -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg border-t border-border pt-gutter-lg">
+            <div role="tablist" aria-label="Kategori Produk Digital" class="flex items-center gap-gutter-lg overflow-x-auto">
+              <button type="button" role="tab" aria-selected="true" class="pb-2 border-b-2 border-primary font-label text-label-lg text-on-surface whitespace-nowrap">Semua Produk (4)</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-muted hover:text-on-surface whitespace-nowrap">Aplikasi Web (2)</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-muted hover:text-on-surface whitespace-nowrap">Templat Sistem (1)</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-muted hover:text-on-surface whitespace-nowrap">Utilitas Bisnis (1)</button>
+            </div>
+
+            <div class="relative w-full md:w-72">
+              <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Cari produk digital..." aria-label="Cari produk digital" class="w-full bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-2 font-body text-body-sm focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DIGITAL PRODUCTS GRID -->
+      <section class="border-b border-border bg-surface-container">
+        <div class="max-w-7xl mx-auto px-12 py-16">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+
+            <!-- Product 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col justify-between h-full">
+              <div>
+                <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfKov5yLQ-VdJj1LPeyOS0t0lfspkc7tnCSQa-tt5pTN_OA1rI1LDyuE-zl3QVf1U_jiTenq0YmWjkT1Pq5ys3CjCtBgrYqZYWgcA9dEQmqPA-8ASKgUFiuGs3GzVdDB6yX_goBJjpo-PfDhY0cvQiOZ5B9-d8lOICAor6EQxXTFlCFMXJIWNRF5ix4GsQvslqGBoX70LC5ILGlObks1x0-aQWSoQFCI0TRy5CMcVnwTGDXNI4MltPQ2JlmnT3Yj7R" alt="Tangkapan layar Sistem Kasir &amp; Stok UMKM" class="w-full h-full object-cover grayscale">
+                </div>
+                <div class="p-gutter-xl flex flex-col gap-gutter-md">
+                  <header class="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <span class="font-mono text-mono-sm text-muted">PRD-01 • Aplikasi Web</span>
+                      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-1">
+                        Sistem Kasir &amp; Inventori UMKM
+                      </h2>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-xs border border-deep-black bg-surface text-on-surface font-label text-label-sm shrink-0">Lynk.id</span>
+                  </header>
+
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                    Aplikasi web ringan untuk pencatatan transaksi kasir harian, pemantauan stok masuk-keluar, dan rekap laporan penjualan bulanan.
+                  </p>
+
+                  <div class="border-t border-border pt-gutter-md">
+                    <p class="font-label text-label-md text-on-surface mb-2">Fitur Utama:</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-body text-body-sm text-secondary">
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Pencatatan transaksi &amp; cetak struk</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Peringatan stok menipis otomatis</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Ekspor laporan harian ke CSV</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Panduan instalasi lengkap</li>
+                    </ul>
+                  </div>
+
+                  <div class="border-t border-border pt-gutter-md grid grid-cols-2 gap-gutter-md">
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Paket Standar</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 350.000</p>
+                    </div>
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Paket + Instalasi</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 600.000</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="px-gutter-xl py-gutter-lg border-t border-border bg-surface flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-sm">
+                <button type="button" class="px-gutter-lg py-2.5 bg-surface text-on-surface border border-border rounded-sm font-label text-label-md hover:border-deep-black">
+                  Lihat Detail Produk
+                </button>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 bg-primary text-on-primary border border-primary rounded-sm font-label text-label-md hover:bg-secondary">
+                  <span>Beli via Lynk.id</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Product 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col justify-between h-full">
+              <div>
+                <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7OQ4ZnySzvYQXqlQzrr5eVgaiJ4vgdx3u61mTlFJ8PnJjS_Z1qhkVPhBK11S45XZPXnr4JD0CwfP4aO0qzNIQDCAoA9SN-6UndjAlbdnzggGzsPQHbXKql0D4M2tph5cR2G4veuJ1_eyOCVvWNAexoEpvrgVHEODcV9KIJDTuC-ksAzC21W1ZNS9psHIIQDiWOFT9pHroarUBYGsdogHkppDIAwJbmVYKqkCMGvQE7bpL8c9kyzEOkWFMl6DLZJf-wMTnAs7DoF7pGzECig" alt="Tangkapan layar Portal Informasi &amp; PPDB Sekolah" class="w-full h-full object-cover grayscale">
+                </div>
+                <div class="p-gutter-xl flex flex-col gap-gutter-md">
+                  <header class="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <span class="font-mono text-mono-sm text-muted">PRD-02 • Templat Sistem</span>
+                      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-1">
+                        Portal Informasi &amp; PPDB Sekolah
+                      </h2>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-xs border border-deep-black bg-surface text-on-surface font-label text-label-sm shrink-0">Lynk.id</span>
+                  </header>
+
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                    Paket website profil sekolah modern yang sudah dilengkapi halaman berita, galeri kegiatan, serta formulir pendaftaran siswa baru.
+                  </p>
+
+                  <div class="border-t border-border pt-gutter-md">
+                    <p class="font-label text-label-md text-on-surface mb-2">Fitur Utama:</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-body text-body-sm text-secondary">
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Halaman profil, visi misi &amp; guru</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Formulir pendaftaran calon siswa</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Panel pengelola berita &amp; agenda</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Desain responsif desktop &amp; ponsel</li>
+                    </ul>
+                  </div>
+
+                  <div class="border-t border-border pt-gutter-md grid grid-cols-2 gap-gutter-md">
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Lisensi Sekolah</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 490.000</p>
+                    </div>
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Paket + Setup</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 850.000</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="px-gutter-xl py-gutter-lg border-t border-border bg-surface flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-sm">
+                <button type="button" class="px-gutter-lg py-2.5 bg-surface text-on-surface border border-border rounded-sm font-label text-label-md hover:border-deep-black">
+                  Lihat Detail Produk
+                </button>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 bg-primary text-on-primary border border-primary rounded-sm font-label text-label-md hover:bg-secondary">
+                  <span>Beli via Lynk.id</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Product 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col justify-between h-full">
+              <div>
+                <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWVkNpmCoOT-EJrq3oesOayOlrmpLfC6Pw9MCsAXPMbU7z_lQReUfZEyE73xjTWlCHgdJ6IuioqB5VkSSehMoH2J-xADm3ZW2rIq8BkjX6lLKRIVBZeJljbadgD1IvukcxSEycCpovj69wFeALqhZ7QgDpuvTqyAbiMtNonC3OcArXI_STFB_E9LtTpCLf2jXfJ5HObi5ioR2Q_bKVcr04gK8BGdpvtxgauGi2p1BFs1xQTqDp7NO5pL58njmVOvA" alt="Tangkapan layar Sistem Arsip Surat &amp; Dokumen Digital" class="w-full h-full object-cover grayscale">
+                </div>
+                <div class="p-gutter-xl flex flex-col gap-gutter-md">
+                  <header class="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <span class="font-mono text-mono-sm text-muted">PRD-03 • Aplikasi Web</span>
+                      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-1">
+                        Sistem Arsip Surat &amp; Dokumen Digital
+                      </h2>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-xs border border-deep-black bg-surface text-on-surface font-label text-label-sm shrink-0">Lynk.id</span>
+                  </header>
+
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                    Aplikasi pengarsipan surat masuk, surat keluar, dan disposisi dokumen internal untuk kantor, organisasi, maupun yayasan.
+                  </p>
+
+                  <div class="border-t border-border pt-gutter-md">
+                    <p class="font-label text-label-md text-on-surface mb-2">Fitur Utama:</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-body text-body-sm text-secondary">
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Penomoran &amp; klasifikasi surat otomatis</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Pencarian cepat berdasarkan tanggal</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Pengelolaan peran staf &amp; pimpinan</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Buku panduan penggunaan PDF</li>
+                    </ul>
+                  </div>
+
+                  <div class="border-t border-border pt-gutter-md grid grid-cols-2 gap-gutter-md">
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Paket Tunggal</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 425.000</p>
+                    </div>
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Paket Instansi</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 750.000</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="px-gutter-xl py-gutter-lg border-t border-border bg-surface flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-sm">
+                <button type="button" class="px-gutter-lg py-2.5 bg-surface text-on-surface border border-border rounded-sm font-label text-label-md hover:border-deep-black">
+                  Lihat Detail Produk
+                </button>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 bg-primary text-on-primary border border-primary rounded-sm font-label text-label-md hover:bg-secondary">
+                  <span>Beli via Lynk.id</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Product 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col justify-between h-full">
+              <div>
+                <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2Py6uL71htom8vQXSL1RUFgMthtNvMoT_pjVVF3P-JivtGUWBkGMrFUb76Lf24mg8-7GXAlUcHQfvJYll6ADid5Hksgua06kiYYlVPMGLDMiydxtodpJ0VOVmwpU2tz58N6qstq004Igr3FwbKi2Pd01vdnKwIUw_EdCM1F-f24ETvOi-k5rqCK3FvxeTRMUiBsCnSrN1zQckwMdiT2ovuAyOBJc8miw_pc7CMUnSdoA0FeK_sLUbGe_XtjTWhYCBM-dvfbw" alt="Tangkapan layar Generator Invoice &amp; Penawaran Ringkas" class="w-full h-full object-cover grayscale">
+                </div>
+                <div class="p-gutter-xl flex flex-col gap-gutter-md">
+                  <header class="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <span class="font-mono text-mono-sm text-muted">PRD-04 • Utilitas Bisnis</span>
+                      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-1">
+                        Generator Penawaran &amp; Invoice Ringkas
+                      </h2>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-xs border border-deep-black bg-surface text-on-surface font-label text-label-sm shrink-0">Lynk.id</span>
+                  </header>
+
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                    Perangkat bantu pembuatan surat penawaran harga dan faktur tagihan PDF monokrom siap kirim untuk pekerja lepas dan agensi kecil.
+                  </p>
+
+                  <div class="border-t border-border pt-gutter-md">
+                    <p class="font-label text-label-md text-on-surface mb-2">Fitur Utama:</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-body text-body-sm text-secondary">
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Kalkulasi otomatis subtotal &amp; item</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Tata letak dokumen profesional bersih</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Dukungan logo &amp; catatan pembayaran</li>
+                      <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check</span> Pembaruan minor gratis</li>
+                    </ul>
+                  </div>
+
+                  <div class="border-t border-border pt-gutter-md grid grid-cols-2 gap-gutter-md">
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Lisensi Personal</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 195.000</p>
+                    </div>
+                    <div class="p-gutter-md bg-surface-container border border-border rounded-sm">
+                      <span class="font-label text-label-sm text-muted uppercase">Lisensi Tim</span>
+                      <p class="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">Rp 345.000</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="px-gutter-xl py-gutter-lg border-t border-border bg-surface flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-sm">
+                <button type="button" class="px-gutter-lg py-2.5 bg-surface text-on-surface border border-border rounded-sm font-label text-label-md hover:border-deep-black">
+                  Lihat Detail Produk
+                </button>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 bg-primary text-on-primary border border-primary rounded-sm font-label text-label-md hover:bg-secondary">
+                  <span>Beli via Lynk.id</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EXTERNAL MARKETPLACE & CUSTOMIZATION INFO -->
+      <section class="bg-surface">
+        <div class="max-w-7xl mx-auto px-12 py-16">
+          <div class="border border-deep-black rounded-sm p-gutter-xl bg-surface-container flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl">
+            <div class="flex items-start gap-gutter-md max-w-2xl">
+              <span class="material-symbols-outlined text-[28px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">shopping_bag</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                  Pembelian Melalui Marketplace Eksternal &amp; Opsi Kustomisasi
+                </h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                  Seluruh transaksi pembelian produk digital diproses melalui tautan resmi Lynk.id. Jika organisasi Anda membutuhkan penyesuaian fitur atau integrasi khusus, Anda dapat mengajukan layanan pengembangan sistem.
+                </p>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary rounded-sm px-gutter-lg py-3 font-label text-label-lg hover:bg-secondary shrink-0">
+              <span>Ajukan Kustomisasi Produk</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PREMIUM FOOTER (Exact Shell Parity) -->
+    <footer class="bg-pure-black text-pure-white border-t border-dark-gray">
+      <div class="max-w-7xl mx-auto px-12 py-16 grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md">R</div>
+            <span class="font-display text-title-md tracking-wider uppercase">RAFFAW STUDIO</span>
+          </div>
+          <p class="font-body text-body-sm text-light-gray max-w-sm">
+            One Stop Creative &amp; Digital Solutions. Mitra tepercaya untuk percetakan, desain grafis, pengembangan sistem, dan produk digital.
+          </p>
+          <p class="font-mono text-mono-sm text-gray">[Alamat Resmi Studio — Placeholder]</p>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Navigasi</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Beranda</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Tentang Kami</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Katalog Layanan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Portofolio</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Produk Digital</a>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Layanan</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Percetakan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Desain Grafis</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengelolaan Sistem</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengembangan Sistem</a>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Kontak &amp; Jam Kerja</h3>
+          <p class="font-body text-body-sm text-light-gray">WhatsApp: [+62 8XX-XXXX-XXXX]</p>
+          <p class="font-body text-body-sm text-light-gray">Email: [email@raffawstudio.id]</p>
+          <p class="font-body text-body-sm text-light-gray">Jam Kerja: [Senin–Sabtu, 09.00–17.00]</p>
+          <div class="flex items-center gap-gutter-sm pt-2">
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">Instagram</a>
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-dark-gray">
+        <div class="max-w-7xl mx-auto px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-gray">© 2026 Raffaw Studio. Seluruh hak cipta dilindungi.</p>
+          <p class="font-mono text-mono-sm text-gray">Monochrome Editorial UI Reference</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

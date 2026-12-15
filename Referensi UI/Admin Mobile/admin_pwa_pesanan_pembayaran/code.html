@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan &amp; Pembayaran Admin PWA — Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface-container text-on-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- STICKY PWA TOP BAR (Exact Shell Parity) -->
+    <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 bg-primary text-on-primary flex items-center justify-center font-display text-label-md" data-design-text-token="label-md">R</div>
+        <div class="flex flex-col">
+          <span class="font-display text-label-md tracking-wider text-on-surface uppercase" data-design-text-token="label-md">RAFFAW STUDIO</span>
+          <span class="font-mono text-label-sm text-muted" data-design-text-token="label-sm">Admin PWA</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">11 Des</span>
+        <div class="w-8 h-8 rounded-full bg-surface-inverse text-on-surface-inverse flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">SA</div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-4 pt-5 pb-24 flex flex-col gap-5">
+
+      <!-- Page Title & Search -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Pesanan &amp; Pembayaran</h1>
+          <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">14 Aktif</span>
+        </div>
+
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari nomor pesanan atau klien..." aria-label="Cari pesanan" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-2 font-body text-body-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+
+        <!-- Horizontal Scroll Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" class="px-3 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Semua (103)</button>
+          <button type="button" class="px-3 py-1.5 border border-border bg-surface text-secondary rounded-sm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Berjalan (14)</button>
+          <button type="button" class="px-3 py-1.5 border border-border bg-surface text-secondary rounded-sm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Belum Lunas (6)</button>
+          <button type="button" class="px-3 py-1.5 border border-border bg-surface text-secondary rounded-sm font-label text-label-sm whitespace-nowrap" data-design-text-token="label-sm">Selesai (89)</button>
+        </div>
+      </section>
+
+      <!-- Active Order Detail Card -->
+      <section class="bg-surface border-2 border-primary rounded-sm p-4 flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-border">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">ORD-2026-0089</span>
+              <span class="px-1.5 py-0.5 border border-border bg-surface-container rounded-xs font-mono text-label-sm text-muted" data-design-text-token="label-sm">Alur v2.1</span>
+            </div>
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">PT Nusantara Karya Mandiri</h2>
+            <span class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Pengembangan Aplikasi Web Kustom</span>
+          </div>
+          <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface shrink-0" data-design-text-token="label-sm">Dibayar Sebagian</span>
+        </div>
+
+        <!-- Source & Period -->
+        <div class="grid grid-cols-2 gap-2.5 bg-surface-container p-3 rounded-sm border border-border">
+          <div class="flex flex-col">
+            <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Sumber</span>
+            <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">INQ-2026-0142</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Periode</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Des 26 – Feb 27</span>
+          </div>
+        </div>
+
+        <!-- Versioned Workflow Stages -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Progres Alur Kerja (Tahap 3 dari 5)</span>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-muted">
+              <span class="flex items-center gap-2 font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check_circle</span>
+                <span>1. Analisis Kebutuhan</span>
+              </span>
+              <span class="font-mono text-label-sm" data-design-text-token="label-sm">Selesai</span>
+            </div>
+            <div class="flex items-center justify-between text-muted">
+              <span class="flex items-center gap-2 font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px] text-on-surface" aria-hidden="true">check_circle</span>
+                <span>2. Wireframe Monokrom</span>
+              </span>
+              <span class="font-mono text-label-sm" data-design-text-token="label-sm">Selesai</span>
+            </div>
+            <div class="p-2.5 bg-surface-container border border-primary rounded-sm flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radio_button_checked</span>
+                <span>3. Pengembangan Fitur Inti</span>
+              </span>
+              <button type="button" class="px-2 py-1 bg-primary text-on-primary rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Selesaikan</button>
+            </div>
+            <div class="flex items-center justify-between text-muted">
+              <span class="flex items-center gap-2 font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radio_button_unchecked</span>
+                <span>4. Uji Coba UAT</span>
+              </span>
+              <span class="font-mono text-label-sm" data-design-text-token="label-sm">Menunggu</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Summary & Anti-Overpayment Guard -->
+        <div class="border-t border-border pt-3 flex flex-col gap-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 bg-surface-container rounded-sm border border-border">
+              <span class="font-mono text-label-sm text-muted block" data-design-text-token="label-sm">Total</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Rp 8,5 Jt</span>
+            </div>
+            <div class="p-2 bg-surface-container rounded-sm border border-border">
+              <span class="font-mono text-label-sm text-muted block" data-design-text-token="label-sm">Terbayar</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Rp 4,25 Jt</span>
+            </div>
+            <div class="p-2 bg-surface-inverse text-on-surface-inverse rounded-sm">
+              <span class="font-mono text-label-sm text-light-gray block" data-design-text-token="label-sm">Sisa</span>
+              <span class="font-mono text-mono-sm text-pure-white tabular-nums" data-design-text-token="mono-sm">Rp 4,25 Jt</span>
+            </div>
+          </div>
+
+          <button type="button" class="w-full bg-primary text-on-primary rounded-sm py-2.5 px-4 font-label text-label-md flex items-center justify-center gap-2 hover:bg-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_card</span>
+            <span data-design-text-token="label-md">Catat Pembayaran (Maks Rp 4.250.000)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sibling Order Card (Renewal) -->
+      <article class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">ORD-2026-0041</span>
+          <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Selesai • Lunas</span>
+        </div>
+        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">PT Nusantara Karya Mandiri</p>
+        <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Perpanjangan Domain &amp; Pemeliharaan</p>
+        <span class="font-mono text-label-sm text-muted" data-design-text-token="label-sm">Perpanjangan dari ORD-2025-0118</span>
+      </article>
+
+    </main>
+
+    <!-- FIXED PWA BOTTOM NAVIGATION (Exact Shell Parity: 5 Tabs) -->
+    <nav aria-label="Navigasi Utama PWA" class="fixed bottom-0 inset-x-0 z-30 h-16 bg-surface border-t border-border grid grid-cols-5">
+      <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Beranda</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inbox</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Permintaan</span>
+      </a>
+      <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-on-surface border-t-2 border-primary">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Pesanan</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Pelanggan</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-0.5 text-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Lainnya</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

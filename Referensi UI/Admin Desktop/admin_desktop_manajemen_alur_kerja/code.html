@@ -1,0 +1,497 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Alur Kerja — Admin Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface-container text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PERSISTENT ADMIN SIDEBAR NAVIGATION (Exact Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-inverse text-on-surface-inverse border-r border-dark-gray flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 border-b border-dark-gray flex items-center gap-3">
+          <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md" data-design-text-token="title-md">R</div>
+          <div class="flex flex-col">
+            <span class="font-display text-label-md tracking-wider text-pure-white uppercase" data-design-text-token="label-md">RAFFAW STUDIO</span>
+            <span class="font-mono text-label-sm text-light-gray" data-design-text-token="label-sm">Admin Workspace</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi Admin" class="p-3 flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Operasional</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Dasbor</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-2 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+                <span data-design-text-token="label-md">Permintaan</span>
+              </span>
+              <span class="px-1.5 py-0.5 bg-dark-gray text-pure-white rounded-xs font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-md">Pelanggan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">request_quote</span>
+              <span data-design-text-token="label-md">Penawaran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-md">Pesanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-md">Pembayaran</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Katalog &amp; Alur</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">design_services</span>
+              <span data-design-text-token="label-md">Layanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dynamic_form</span>
+              <span data-design-text-token="label-md">Form Builder</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-sm bg-pure-white text-pure-black font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-md">Alur Kerja</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+              <span data-design-text-token="label-md">Portofolio</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-md">Produk Digital</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Sistem</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Pengguna &amp; Peran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-md">Pengaturan</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-dark-gray flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-dark-gray text-pure-white flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">SA</div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-pure-white" data-design-text-token="label-sm">Owner Studio</span>
+            <span class="font-mono text-label-sm text-gray" data-design-text-token="label-sm">Super Admin</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Keluar" class="text-light-gray hover:text-pure-white">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP NAVIGATION BAR (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-8 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Cari alur kerja layanan atau versi template..." aria-label="Cari alur kerja" class="w-full bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-1.5 font-body text-body-sm focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">11 Des 2026</span>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-gutter-md py-2 font-label text-label-md hover:bg-secondary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">publish</span>
+            <span data-design-text-token="label-md">Terbitkan Versi Baru</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 flex flex-col gap-6">
+
+        <!-- Module Header -->
+        <div class="flex flex-col gap-1">
+          <span class="font-mono text-mono-sm text-muted uppercase tracking-widest" data-design-text-token="mono-sm">Manajemen Alur Kerja Berversi</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Template Tahapan Kerja per Layanan</h1>
+        </div>
+
+        <!-- MASTER-DETAIL WORKSPACE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left: Workflow Templates List (4 cols) -->
+          <section class="lg:col-span-4 bg-surface border border-border rounded-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-border bg-surface-container flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Layanan &amp; Alur Kerja</span>
+              <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">4 Template</span>
+            </div>
+            <div class="divide-y divide-border">
+              <!-- Selected Workflow -->
+              <button type="button" class="w-full text-left p-4 bg-surface-container border-l-4 border-primary flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SYS-01 • v2.1</span>
+                  <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Aktif</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pengembangan Aplikasi Web Kustom</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">5 Tahapan</span>
+                  <span data-design-text-token="label-sm">14 Pesanan Berjalan</span>
+                </div>
+              </button>
+
+              <!-- Workflow 2 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">SYS-02 • v1.4</span>
+                  <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Aktif</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Portal Akademik &amp; PPDB Sekolah</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">6 Tahapan</span>
+                  <span data-design-text-token="label-sm">3 Pesanan Berjalan</span>
+                </div>
+              </button>
+
+              <!-- Workflow 3 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">DES-01 • v1.2</span>
+                  <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Aktif</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Identitas Visual &amp; Pedoman Merek</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">4 Tahapan</span>
+                  <span data-design-text-token="label-sm">5 Pesanan Berjalan</span>
+                </div>
+              </button>
+
+              <!-- Workflow 4 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">PRT-02 • v1.0</span>
+                  <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Aktif</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Cetak Kemasan &amp; Label Produk</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">4 Tahapan</span>
+                  <span data-design-text-token="label-sm">2 Pesanan Berjalan</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right: Stages Editor & Versioning History (8 cols) -->
+          <section class="lg:col-span-8 flex flex-col gap-6">
+
+            <!-- Version Policy Banner -->
+            <div class="p-4 bg-surface border border-primary rounded-sm flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-on-surface mt-0.5" aria-hidden="true">info</span>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Isolasi Versi Alur Kerja Aktif</span>
+                <p class="font-body text-body-sm text-secondary text-pretty" data-design-text-token="body-sm">Pesanan yang sedang berjalan tetap mempertahankan versi alur kerja saat pesanan dibuat (v2.0 atau v2.1). Menyimpan dan menerbitkan perubahan akan membuat versi v2.2 untuk pesanan baru tanpa mengganggu pesanan lama.</p>
+              </div>
+            </div>
+
+            <!-- Stage Editor Card -->
+            <div class="bg-surface border border-border rounded-sm p-6 flex flex-col gap-5">
+              <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-border">
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SYS-01 • Versi Aktif v2.1</span>
+                    <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Diterbitkan 01 Des 2026</span>
+                  </div>
+                  <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Pengembangan Aplikasi Web Kustom</h2>
+                </div>
+                <button type="button" class="inline-flex items-center gap-1.5 border border-primary bg-surface text-on-surface rounded-sm px-3.5 py-2 font-label text-label-md hover:bg-surface-inverse hover:text-on-surface-inverse">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Tambah Tahapan</span>
+                </button>
+              </div>
+
+              <!-- Ordered Stages List -->
+              <div class="flex flex-col gap-3">
+                <div class="border border-border bg-surface-container rounded-sm p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">drag_indicator</span>
+                    <span class="w-7 h-7 bg-primary text-on-primary rounded-xs flex items-center justify-center font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">01</span>
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Analisis Kebutuhan &amp; Arsitektur Sistem</span>
+                      <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Estimasi: 3 hari kerja • Persetujuan spesifikasi awal</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Pindah ke bawah" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 border border-border bg-surface rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Edit</button>
+                    <button type="button" aria-label="Hapus tahap" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="border border-border bg-surface-container rounded-sm p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">drag_indicator</span>
+                    <span class="w-7 h-7 bg-primary text-on-primary rounded-xs flex items-center justify-center font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">02</span>
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Perancangan Wireframe &amp; Antarmuka UI/UX</span>
+                      <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Estimasi: 5 hari kerja • Pratinjau desain interaktif</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Pindah ke atas" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" aria-label="Pindah ke bawah" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 border border-border bg-surface rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Edit</button>
+                    <button type="button" aria-label="Hapus tahap" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="border border-border bg-surface-container rounded-sm p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">drag_indicator</span>
+                    <span class="w-7 h-7 bg-primary text-on-primary rounded-xs flex items-center justify-center font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">03</span>
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pengembangan Fitur Inti &amp; Basis Data</span>
+                      <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Estimasi: 10 hari kerja • Integrasi modul dan API</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Pindah ke atas" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" aria-label="Pindah ke bawah" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 border border-border bg-surface rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Edit</button>
+                    <button type="button" aria-label="Hapus tahap" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="border border-border bg-surface-container rounded-sm p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">drag_indicator</span>
+                    <span class="w-7 h-7 bg-primary text-on-primary rounded-xs flex items-center justify-center font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">04</span>
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Uji Coba UAT &amp; Penyempurnaan</span>
+                      <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Estimasi: 4 hari kerja • Pengujian klien &amp; revisi</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Pindah ke atas" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" aria-label="Pindah ke bawah" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 border border-border bg-surface rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Edit</button>
+                    <button type="button" aria-label="Hapus tahap" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="border border-border bg-surface-container rounded-sm p-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">drag_indicator</span>
+                    <span class="w-7 h-7 bg-primary text-on-primary rounded-xs flex items-center justify-center font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">05</span>
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Deployment Produksi &amp; Serah Terima</span>
+                      <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Estimasi: 2 hari kerja • Peluncuran &amp; dokumentasi</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Pindah ke atas" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 border border-border bg-surface rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Edit</button>
+                    <button type="button" aria-label="Hapus tahap" class="p-1.5 border border-border bg-surface rounded-xs text-muted hover:text-on-surface">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Version History Table -->
+            <div class="bg-surface border border-border rounded-sm overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-border bg-surface-container flex items-center justify-between">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Riwayat Versi Alur Kerja</h3>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">3 Versi Tercatat</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-border bg-surface text-muted font-label text-label-sm uppercase">
+                      <th class="py-3 px-4">Versi</th>
+                      <th class="py-3 px-4">Tanggal Terbit</th>
+                      <th class="py-3 px-4">Ringkasan Perubahan</th>
+                      <th class="py-3 px-4 text-right">Pesanan Terkait</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-body text-body-sm">
+                    <tr>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">v2.1</td>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-secondary tabular-nums" data-design-text-token="mono-sm">01 Des 2026</td>
+                      <td class="py-3 px-4 text-on-surface" data-design-text-token="body-sm">Pemisahan tahap Uji Coba UAT dari tahap Deployment</td>
+                      <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">11 Aktif</td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Aktif</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">v2.0</td>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">15 Agu 2026</td>
+                      <td class="py-3 px-4 text-secondary" data-design-text-token="body-sm">Penambahan tahap Perancangan Wireframe Monokrom</td>
+                      <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3 Aktif</td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Arsip (Dipertahankan)</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">v1.0</td>
+                      <td class="py-3 px-4 font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">10 Jan 2025</td>
+                      <td class="py-3 px-4 text-secondary" data-design-text-token="body-sm">Versi awal alur kerja pengembangan web 3 tahap</td>
+                      <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19 Selesai</td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 border border-border bg-surface-container rounded-xs font-label text-label-sm text-muted" data-design-text-token="label-sm">Arsip</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

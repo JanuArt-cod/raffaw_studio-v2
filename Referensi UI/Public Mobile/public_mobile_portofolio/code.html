@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portofolio Mobile — Raffaw Studio | One Stop Creative &amp; Digital Solutions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface text-on-surface max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- DEDICATED MOBILE HEADER (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="px-5 h-16 flex items-center justify-between gap-3">
+        <a href="#" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">R</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-display text-label-md tracking-wider text-on-surface uppercase">RAFFAW STUDIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Creative &amp; Digital</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <a href="#" class="inline-flex items-center justify-center bg-primary text-on-primary rounded-sm px-3.5 min-h-[40px] font-label text-label-md">
+            Ajukan
+          </a>
+          <button type="button" aria-label="Buka menu navigasi" class="inline-flex items-center justify-center w-10 h-10 bg-surface text-on-surface border border-border rounded-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Mobile Quick-Nav Strip -->
+      <nav aria-label="Navigasi Mobile" class="px-5 py-2.5 border-t border-border bg-surface-container flex items-center gap-4 overflow-x-auto">
+        <a href="#" class="font-label text-label-md text-muted whitespace-nowrap">Beranda</a>
+        <a href="#" class="font-label text-label-md text-muted whitespace-nowrap">Layanan</a>
+        <a href="#" aria-current="page" class="font-label text-label-md text-on-surface border-b-2 border-primary pb-0.5 whitespace-nowrap">Portofolio</a>
+        <a href="#" class="font-label text-label-md text-muted whitespace-nowrap">Produk Digital</a>
+        <a href="#" class="font-label text-label-md text-muted whitespace-nowrap">Tentang</a>
+        <a href="#" class="font-label text-label-md text-muted whitespace-nowrap">Kontak</a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. MOBILE PAGE HEADER & FILTERS -->
+      <section class="px-5 pt-6 pb-5 border-b border-border bg-surface flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">Galeri Portofolio</span>
+          <h1 data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-surface">
+            Rekam Karya &amp; Studi Kasus.
+          </h1>
+          <p class="font-body text-body-sm text-secondary">
+            Proyek demonstrasi lintas kategori percetakan, desain grafis, dan sistem web.
+          </p>
+        </div>
+
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari proyek atau layanan..." aria-label="Cari proyek portofolio" class="w-full min-h-[44px] bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-2 font-body text-body-md focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </div>
+
+        <div role="tablist" aria-label="Filter Kategori Portofolio" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" role="tab" aria-selected="true" class="min-h-[36px] px-3.5 rounded-sm bg-primary text-on-primary font-label text-label-sm whitespace-nowrap">Semua (6)</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] px-3.5 rounded-sm bg-surface border border-border text-on-surface font-label text-label-sm whitespace-nowrap">Percetakan</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] px-3.5 rounded-sm bg-surface border border-border text-on-surface font-label text-label-sm whitespace-nowrap">Desain Grafis</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-[36px] px-3.5 rounded-sm bg-surface border border-border text-on-surface font-label text-label-sm whitespace-nowrap">Sistem Web</button>
+        </div>
+      </section>
+
+      <!-- 2. VERTICAL PORTFOLIO PRESENTATION -->
+      <section class="px-5 py-7 border-b border-border bg-surface-container flex flex-col gap-4">
+
+        <!-- Featured Project Card -->
+        <article class="bg-surface border border-deep-black rounded-sm overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9dSyEEQLoHnLTS-BTP4R6mEvMM7Grfm_1sUSsX_myfkEbLKzFI1ocMtWNfhFFOFelJtK0oRfL3-xx9sm4SHc9M8jR-aYMorsqz8YsSR04wI0DYx6iKAyXsceyAnQj9kDjIaIawQEsD9JQ6U9lRjs8P_NEm1ZEbLYB3vKsxMsdRXXkeRXsgrPGAffEvm28utJgCTP6EwRdvFUglJ6-YdE76xDCEfbvP778S3WQL84jWXv-B7SFYx9I8ppdUCRj6-18g2FpGs8" alt="Contoh proyek portal operasional internal" class="w-full h-full object-cover grayscale">
+          </div>
+          <div class="p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-muted">Sistem Web • 2026</span>
+              <span class="px-2 py-0.5 border border-deep-black rounded-xs font-label text-label-sm text-on-surface">Pilihan</span>
+            </div>
+            <h2 class="font-headline text-title-lg text-on-surface">
+              Portal Administrasi &amp; Pelacakan Alur Kerja
+            </h2>
+            <p class="font-body text-body-sm text-secondary">
+              Aplikasi web terpadu untuk pencatatan permintaan masuk, penawaran PDF, dan pemantauan progres pekerjaan.
+            </p>
+            <div class="pt-3 mt-1 border-t border-border flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-muted">Layanan: Aplikasi Web Kustom</span>
+              <a href="#" class="inline-flex items-center gap-1 min-h-[40px] px-3 bg-primary text-on-primary rounded-sm font-label text-label-sm">
+                <span>Detail</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project Card 2 -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgO-qi961Jmi9pXQ3aSoqh4-5jdP9D-QAoufvneXCMO9W2ep2GE41rVTwLkDLDe6fYVBOINgko5su-V8sK2FF99zcbpST3gDohMW0rQZYjTAug6Dv8G6t0Sx-JKqQTDHPPIlidBocvWsAF_Nm0hHUxYV-8jUrjSmyWtensLVpCn6qXNZscXt3TE-jRc_cJuzQIAulVL-aiU2qymFHjUo8m6aKwWxgvkpeA_6zOL6ntgubOOPl4SWkqOkjDEyXM6FoXv9pDFnf9zA" alt="Contoh proyek cetak katalog perusahaan" class="w-full h-full object-cover grayscale">
+          </div>
+          <div class="p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-muted">Percetakan • 2026</span>
+              <span class="px-2 py-0.5 border border-border rounded-xs font-label text-label-sm text-muted">Contoh Proyek</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface">
+              Katalog Profil &amp; Brosur Pameran Bisnis
+            </h3>
+            <p class="font-body text-body-sm text-secondary">
+              Produksi cetak offset katalog 32 halaman dengan kertas matte 150 gsm dan jilid presisi.
+            </p>
+            <div class="pt-2.5 mt-1 border-t border-border flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-muted">Cetak Brosur &amp; Katalog</span>
+              <a href="#" class="inline-flex items-center gap-1 font-label text-label-md text-on-surface underline">
+                <span>Lihat Detail</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project Card 3 -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCSKrQ0IaDm0MDsLz4JGMQmF2ZIEQ-ru7OFJij0Cp6kt5d9fwEBlGHwtBlzYa3o2YPsh5vAf21G5XDYWVxtaIG7iFdY8c7QNcF9eWVyVhM-EUigvxxAwnggWWZfA5sb8DvuIcAbu4N005DEgtZsQ057fou0wKU1k3XtRCctgQYGEfwgXJ7IaAokw56VTD7GghwV5vHkE2ZSInNN809e0UP_SRfdknJfoHIOlbkv4_8o-Q7WXfuljtQKPaOw_vkMnU111eGhLxfVtQ" alt="Contoh proyek identitas visual lembaga pendidikan" class="w-full h-full object-cover grayscale">
+          </div>
+          <div class="p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-muted">Desain Grafis • 2026</span>
+              <span class="px-2 py-0.5 border border-border rounded-xs font-label text-label-sm text-muted">Contoh Proyek</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface">
+              Sistem Identitas Visual Lembaga Pendidikan
+            </h3>
+            <p class="font-body text-body-sm text-secondary">
+              Pembaruan logo, pedoman penggunaan grafis, kop surat resmi, dan templat publikasi.
+            </p>
+            <div class="pt-2.5 mt-1 border-t border-border flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-muted">Logo &amp; Identitas Dasar</span>
+              <a href="#" class="inline-flex items-center gap-1 font-label text-label-md text-on-surface underline">
+                <span>Lihat Detail</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project Card 4 -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7w11_AX9MhbPRZctcWT0zjkHhiae8pZXGCw-dyF8d-m16a_Rzjjpc8-2pk1djOzFq1WU-csZ95LaJgnFFy3U77M8NFoyUH1L1XgqBEVIGrIobMXwLu69aZ7-kNhd7x0AhvOzpQkh1uvN97_ABpj5oEETr-QP8X5G-Q698Vq-zfntPbN1T28XeYBYme1BHedWPhp-fVeOkG3CVoegDE2IZ27AnFJHn0nm8Wt--EzVJ0QIVihFgq8Npu0PAv48ilK1k4cloOaSGNm4" alt="Contoh proyek cetak kemasan produk UMKM" class="w-full h-full object-cover grayscale">
+          </div>
+          <div class="p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-muted">Percetakan • 2025</span>
+              <span class="px-2 py-0.5 border border-border rounded-xs font-label text-label-sm text-muted">Contoh Proyek</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface">
+              Kemasan &amp; Label Produk UMKM Ritel
+            </h3>
+            <p class="font-body text-body-sm text-secondary">
+              Cetak kotak kemasan lipat bahan ivory 300 gsm dengan laminasi doff.
+            </p>
+            <div class="pt-2.5 mt-1 border-t border-border flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-muted">Cetak Kemasan Kustom</span>
+              <a href="#" class="inline-flex items-center gap-1 font-label text-label-md text-on-surface underline">
+                <span>Lihat Detail</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Mobile Pagination -->
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button type="button" disabled class="min-h-[44px] px-3.5 border border-border bg-surface rounded-sm font-label text-label-md text-muted cursor-not-allowed">
+            Sebelumnya
+          </button>
+          <span class="font-mono text-mono-sm text-secondary">Halaman 1 / 2</span>
+          <button type="button" class="min-h-[44px] px-3.5 border border-deep-black bg-surface rounded-sm font-label text-label-md text-on-surface">
+            Berikutnya
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. MOBILE CTA -->
+      <section class="px-5 py-8 bg-surface-inverse text-on-surface-inverse flex flex-col gap-3">
+        <h2 class="font-headline text-headline-lg-mobile text-pure-white">
+          Ingin Hasil Serupa untuk Proyek Anda?
+        </h2>
+        <p class="font-body text-body-sm text-light-gray">
+          Ajukan kebutuhan cetak, desain, atau sistem web Anda bersama Raffaw Studio.
+        </p>
+        <button type="button" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-pure-white text-pure-black rounded-sm px-5 py-3 font-label text-label-lg mt-1">
+          <span>Ajukan Layanan</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- DEDICATED MOBILE FOOTER (Exact Shell Parity) -->
+    <footer class="bg-pure-black text-pure-white px-5 py-8 border-t border-dark-gray flex flex-col gap-6">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md">R</div>
+        <span class="font-display text-title-md tracking-wider uppercase">RAFFAW STUDIO</span>
+      </div>
+      <div class="grid grid-cols-2 gap-4 font-body text-body-sm text-light-gray">
+        <div class="flex flex-col gap-2">
+          <a href="#">Beranda</a>
+          <a href="#">Tentang Kami</a>
+          <a href="#">Katalog Layanan</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <a href="#">Portofolio</a>
+          <a href="#">Produk Digital</a>
+          <a href="#">Kontak</a>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-dark-gray flex flex-col gap-1 font-mono text-mono-sm text-gray">
+        <span>WhatsApp: [+62 8XX-XXXX-XXXX]</span>
+        <span>Email: [email@raffawstudio.id]</span>
+        <span class="pt-2">© 2026 Raffaw Studio</span>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

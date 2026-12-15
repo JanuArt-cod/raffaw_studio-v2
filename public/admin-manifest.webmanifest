@@ -1,0 +1,28 @@
+{
+  "id": "/admin",
+  "name": "Raffaw Studio — Admin Workspace",
+  "short_name": "Raffaw Admin",
+  "description": "Dashboard Operasional Internal Raffaw Studio",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111111",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/pwa/admin-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/admin-icon-maskable.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

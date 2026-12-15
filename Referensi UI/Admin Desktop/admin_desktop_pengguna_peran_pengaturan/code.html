@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengguna, Peran &amp; Pengaturan — Admin Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface-container text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PERSISTENT ADMIN SIDEBAR NAVIGATION (Exact Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-inverse text-on-surface-inverse border-r border-dark-gray flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 border-b border-dark-gray flex items-center gap-3">
+          <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md" data-design-text-token="title-md">R</div>
+          <div class="flex flex-col">
+            <span class="font-display text-label-md tracking-wider text-pure-white uppercase" data-design-text-token="label-md">RAFFAW STUDIO</span>
+            <span class="font-mono text-label-sm text-light-gray" data-design-text-token="label-sm">Admin Workspace</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi Admin" class="p-3 flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Operasional</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Dasbor</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-2 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+                <span data-design-text-token="label-md">Permintaan</span>
+              </span>
+              <span class="px-1.5 py-0.5 bg-dark-gray text-pure-white rounded-xs font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-md">Pelanggan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">request_quote</span>
+              <span data-design-text-token="label-md">Penawaran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-md">Pesanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-md">Pembayaran</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Katalog &amp; Alur</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">design_services</span>
+              <span data-design-text-token="label-md">Layanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dynamic_form</span>
+              <span data-design-text-token="label-md">Form Builder</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-md">Alur Kerja</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+              <span data-design-text-token="label-md">Portofolio</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-md">Produk Digital</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Sistem</span>
+            <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-sm bg-pure-white text-pure-black font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Pengguna &amp; Peran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-md">Pengaturan</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-dark-gray flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-dark-gray text-pure-white flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">SA</div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-pure-white" data-design-text-token="label-sm">Owner Studio</span>
+            <span class="font-mono text-label-sm text-gray" data-design-text-token="label-sm">Super Admin</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Keluar" class="text-light-gray hover:text-pure-white">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP NAVIGATION BAR (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-8 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Cari pengguna, peran, atau parameter pengaturan..." aria-label="Cari pengguna atau pengaturan" class="w-full bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-1.5 font-body text-body-sm focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">11 Des 2026</span>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-gutter-md py-2 font-label text-label-md hover:bg-secondary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-md">Tambah Pengguna</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 flex flex-col gap-8">
+
+        <!-- Module Header -->
+        <div class="flex flex-col gap-1">
+          <span class="font-mono text-mono-sm text-muted uppercase tracking-widest" data-design-text-token="mono-sm">Administrasi Sistem &amp; Akses</span>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Pengguna, Peran Dinamis &amp; Pengaturan Studio</h1>
+        </div>
+
+        <!-- SECTION 1: USER & ROLE MANAGEMENT (Module M) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left: Staff & Owner Accounts (6 cols) -->
+          <section class="lg:col-span-6 bg-surface border border-border rounded-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-border bg-surface-container flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">badge</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Daftar Pengguna Admin</h2>
+              </div>
+              <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">4 Akun Aktif</span>
+            </div>
+
+            <div class="divide-y divide-border">
+              <div class="p-4 flex items-center justify-between gap-3 bg-surface-container">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 bg-surface-inverse text-on-surface-inverse rounded-full flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">OS</div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Owner Studio</span>
+                      <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Super Admin</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">owner@raffawstudio.id</span>
+                  </div>
+                </div>
+                <span class="font-mono text-label-sm text-muted" data-design-text-token="label-sm">Akses Penuh Terkunci</span>
+              </div>
+
+              <div class="p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 border border-outline bg-surface-container text-on-surface rounded-full flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RK</div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rina Kusuma</span>
+                      <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Admin Operasional</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">rina@raffawstudio.id</span>
+                  </div>
+                </div>
+                <button type="button" class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container" data-design-text-token="label-sm">Kelola</button>
+              </div>
+
+              <div class="p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 border border-outline bg-surface-container text-on-surface rounded-full flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">DP</div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dimas Pratama</span>
+                      <span class="px-2 py-0.5 border border-border bg-surface-container rounded-xs font-label text-label-sm text-secondary" data-design-text-token="label-sm">Koordinator Produksi</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">dimas@raffawstudio.id</span>
+                  </div>
+                </div>
+                <button type="button" class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container" data-design-text-token="label-sm">Kelola</button>
+              </div>
+
+              <div class="p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 border border-outline bg-surface-container text-on-surface rounded-full flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">SR</div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Siti Rahma</span>
+                      <span class="px-2 py-0.5 border border-border bg-surface-container rounded-xs font-label text-label-sm text-secondary" data-design-text-token="label-sm">Keuangan &amp; Penagihan</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">siti@raffawstudio.id</span>
+                  </div>
+                </div>
+                <button type="button" class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container" data-design-text-token="label-sm">Kelola</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Dynamic Role Permissions Matrix (6 cols) -->
+          <section class="lg:col-span-6 bg-surface border border-border rounded-sm p-6 flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-border">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Matriks Izin Peran Dinamis</span>
+                <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Peran: Admin Operasional</h2>
+              </div>
+              <button type="button" class="px-3 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-secondary" data-design-text-token="label-sm">Simpan Izin</button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 bg-surface-container border border-border rounded-sm flex items-center justify-between gap-4">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Permintaan &amp; Pelanggan</span>
+                <div class="flex items-center gap-4 font-body text-body-sm">
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Lihat</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Ubah</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Konversi</span></label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-surface-container border border-border rounded-sm flex items-center justify-between gap-4">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Pesanan &amp; Alur Kerja</span>
+                <div class="flex items-center gap-4 font-body text-body-sm">
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Lihat</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Perbarui Tahap</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="rounded-xs border-outline text-primary focus:ring-primary"><span>Hapus</span></label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-surface-container border border-border rounded-sm flex items-center justify-between gap-4">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Pembayaran &amp; Penawaran</span>
+                <div class="flex items-center gap-4 font-body text-body-sm">
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Lihat</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Catat Bayar</span></label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary"><span>Terbit PDF</span></label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-surface border border-dashed border-outline rounded-sm flex items-center justify-between gap-4">
+                <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Pengguna, Peran &amp; Pengaturan</span>
+                <span class="font-mono text-label-sm text-muted" data-design-text-token="label-sm">Khusus Super Admin</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SECTION 2: STUDIO SETTINGS (Module N) -->
+        <section class="bg-surface border border-border rounded-sm p-6 flex flex-col gap-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-on-surface" aria-hidden="true">settings</span>
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Pengaturan Identitas Studio &amp; Operasional</h2>
+                <p class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Konfigurasi informasi kontak publik, instruksi pengiriman materi klien, dan tautan produk digital.</p>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-4 py-2 font-label text-label-md hover:bg-secondary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
+              <span data-design-text-token="label-md">Simpan Pengaturan</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Nama Studio</label>
+              <input type="text" value="Raffaw Studio" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">WhatsApp Resmi Studio</label>
+              <input type="text" value="+62 811-0000-0000 (Placeholder)" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface tabular-nums focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Email Penerimaan Materi</label>
+              <input type="email" value="halo@raffawstudio.id (Placeholder)" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="md:col-span-2 flex flex-col gap-1.5">
+              <label class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Instruksi Pengiriman Berkas Klien (Halaman Ajukan Layanan)</label>
+              <input type="text" value="Sertakan tautan Google Drive (akses lihat) atau kirim berkas ukuran besar ke email resmi dengan subjek nomor referensi." class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Tautan Toko Produk Digital</label>
+              <input type="url" value="https://lynk.id/raffawstudio" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

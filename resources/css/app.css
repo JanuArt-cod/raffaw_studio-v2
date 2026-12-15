@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue';
+
+@theme {
+    /* Monochrome Color Tokens */
+    --color-pure-black: #000000;
+    --color-deep-black: #111111;
+    --color-dark-gray: #333333;
+    --color-medium-gray: #666666;
+    --color-gray: #999999;
+    --color-light-gray: #CCCCCC;
+    --color-off-white: #F5F5F5;
+    --color-pure-white: #FFFFFF;
+
+    --color-primary: #000000;
+    --color-on-primary: #FFFFFF;
+    --color-secondary: #333333;
+    --color-on-secondary: #FFFFFF;
+    --color-surface: #FFFFFF;
+    --color-on-surface: #111111;
+    --color-surface-container: #F5F5F5;
+    --color-on-surface-container: #111111;
+    --color-surface-container-high: #CCCCCC;
+    --color-on-surface-container-high: #111111;
+    --color-surface-inverse: #111111;
+    --color-on-surface-inverse: #FFFFFF;
+    --color-muted: #666666;
+    --color-outline: #666666;
+    --color-outline-variant: #999999;
+    --color-border: #CCCCCC;
+
+    /* Border Radius Tokens */
+    --radius-none: 0px;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-full: 9999px;
+
+    /* Spacing Tokens */
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 64px;
+    --spacing-section-lg: 96px;
+    --spacing-page-margin: 24px;
+
+    /* Font Family Tokens */
+    --font-display: 'Rubik', sans-serif;
+    --font-headline: 'Rubik', sans-serif;
+    --font-title: 'Plus Jakarta Sans', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-label: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'Red Hat Mono', monospace;
+
+    /* Typography Scale Tokens */
+    --text-display-lg: 56px;
+    --text-display-lg--line-height: 64px;
+    --text-display-lg--letter-spacing: -1.5px;
+    --text-display-lg--font-weight: 700;
+
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 38px;
+    --text-display-lg-mobile--letter-spacing: -0.75px;
+    --text-display-lg-mobile--font-weight: 700;
+
+    --text-display-md: 44px;
+    --text-display-md--line-height: 52px;
+    --text-display-md--letter-spacing: -1px;
+    --text-display-md--font-weight: 600;
+
+    --text-display-md-mobile: 28px;
+    --text-display-md-mobile--line-height: 34px;
+    --text-display-md-mobile--letter-spacing: -0.5px;
+    --text-display-md-mobile--font-weight: 600;
+
+    --text-headline-lg: 36px;
+    --text-headline-lg--line-height: 44px;
+    --text-headline-lg--letter-spacing: -0.5px;
+    --text-headline-lg--font-weight: 600;
+
+    --text-headline-lg-mobile: 24px;
+    --text-headline-lg-mobile--line-height: 30px;
+    --text-headline-lg-mobile--letter-spacing: -0.25px;
+    --text-headline-lg-mobile--font-weight: 600;
+
+    --text-headline-md: 28px;
+    --text-headline-md--line-height: 34px;
+    --text-headline-md--letter-spacing: -0.25px;
+    --text-headline-md--font-weight: 600;
+
+    --text-headline-sm: 22px;
+    --text-headline-sm--line-height: 28px;
+    --text-headline-sm--letter-spacing: 0px;
+    --text-headline-sm--font-weight: 600;
+
+    --text-title-lg: 18px;
+    --text-title-lg--line-height: 26px;
+    --text-title-lg--letter-spacing: 0px;
+    --text-title-lg--font-weight: 600;
+
+    --text-title-md: 16px;
+    --text-title-md--line-height: 24px;
+    --text-title-md--letter-spacing: 0px;
+    --text-title-md--font-weight: 600;
+
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 26px;
+    --text-body-lg--letter-spacing: 0px;
+    --text-body-lg--font-weight: 400;
+
+    --text-body-md: 14px;
+    --text-body-md--line-height: 22px;
+    --text-body-md--letter-spacing: 0px;
+    --text-body-md--font-weight: 400;
+
+    --text-body-sm: 13px;
+    --text-body-sm--line-height: 20px;
+    --text-body-sm--letter-spacing: 0px;
+    --text-body-sm--font-weight: 400;
+
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0.25px;
+    --text-label-lg--font-weight: 600;
+
+    --text-label-md: 12px;
+    --text-label-md--line-height: 16px;
+    --text-label-md--letter-spacing: 0.5px;
+    --text-label-md--font-weight: 600;
+
+    --text-label-sm: 11px;
+    --text-label-sm--line-height: 14px;
+    --text-label-sm--letter-spacing: 0.5px;
+    --text-label-sm--font-weight: 600;
+
+    --text-mono-sm: 12px;
+    --text-mono-sm--line-height: 18px;
+    --text-mono-sm--letter-spacing: 0.25px;
+    --text-mono-sm--font-weight: 500;
+
+    /* Transition Tokens */
+    --transition-duration-state-change: 100ms;
+    --transition-duration-surface-enter: 220ms;
+    --transition-duration-surface-exit: 150ms;
+
+    --ease-state-change: ease-out;
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+    --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+/* Admin Desktop: Compact Icon-Only Action Buttons inside Scrollable Content */
+.admin-desktop-main .admin-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0;
+}
+
+.admin-desktop-main .admin-icon-btn .material-symbols-outlined {
+    font-size: 18px;
+}
+@layer base {
+    html,
+    body,
+    #app {
+        height: 100%;
+        overflow: hidden;
+    }
+}
+
+/* Admin Desktop: Subtle Dark Monochrome Scrollbar for Sidebar */
+.admin-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #333333 #111111;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+    background: #111111;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: #333333;
+    border-radius: 2px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #555555;
+}

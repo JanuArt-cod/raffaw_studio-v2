@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak — Raffaw Studio | One Stop Creative &amp; Digital Solutions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PUBLIC DESKTOP HEADER (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-7xl mx-auto px-12 h-20 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Wordmark -->
+        <a href="#" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">R</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-display text-label-lg tracking-wider text-on-surface uppercase">RAFFAW STUDIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Creative &amp; Digital Solutions</span>
+          </div>
+        </a>
+
+        <!-- Wide Horizontal Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Beranda</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Tentang Kami</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Layanan</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Portofolio</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Produk Digital</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-on-surface border-b-2 border-primary py-1">Kontak</a>
+        </nav>
+
+        <!-- Primary Header Action -->
+        <div class="flex items-center gap-gutter-md">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary border border-primary rounded-sm px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:border-secondary">
+            <span data-design-text-token="label-lg">Ajukan Layanan</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. EDITORIAL HEADER -->
+      <section class="border-b border-border bg-surface">
+        <div class="max-w-7xl mx-auto px-12 pt-16 pb-14">
+          <div class="grid grid-cols-12 gap-gutter-xl items-end">
+            <div class="col-span-12 lg:col-span-7 flex flex-col gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted uppercase tracking-widest">
+                Hubungi Raffaw Studio
+              </span>
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+                Mulai Konsultasi atau Diskusikan Proyek Anda.
+              </h1>
+            </div>
+            <div class="col-span-12 lg:col-span-5 flex flex-col gap-gutter-sm border-l border-border pl-gutter-lg">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+                Hubungi tim kami secara langsung melalui WhatsApp atau email untuk pertanyaan umum, pengiriman materi proyek, maupun pengajuan layanan baru.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CONTACT DETAILS & CONSULTATION CTA -->
+      <section class="border-b border-border bg-surface-container">
+        <div class="max-w-7xl mx-auto px-12 py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Left Column: Direct Channels & Studio Info -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+              <!-- WhatsApp Card -->
+              <article class="bg-surface border border-deep-black rounded-sm p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-sm text-muted uppercase">Kanal Utama</span>
+                    <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">chat</span>
+                  </div>
+                  <h2 class="font-headline text-headline-sm text-on-surface">WhatsApp Resmi</h2>
+                  <p class="font-mono text-title-md text-on-surface">[+62 8XX-XXXX-XXXX]</p>
+                  <p class="font-body text-body-sm text-secondary">Respon tercepat untuk konsultasi awal, konfirmasi penawaran, dan tindak lanjut pesanan.</p>
+                </div>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary rounded-sm px-gutter-md py-2.5 font-label text-label-md hover:bg-secondary">
+                  <span>Chat via WhatsApp</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </article>
+
+              <!-- Email Card -->
+              <article class="bg-surface border border-border rounded-sm p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-mono-sm text-muted uppercase">Korespondensi &amp; Berkas</span>
+                    <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">mail</span>
+                  </div>
+                  <h2 class="font-headline text-headline-sm text-on-surface">Email Resmi</h2>
+                  <p class="font-mono text-title-md text-on-surface">[email@raffawstudio.id]</p>
+                  <p class="font-body text-body-sm text-secondary">Untuk pengiriman berkas desain, dokumen cetak, surat penawaran, dan kerja sama instansi.</p>
+                </div>
+                <a href="#" class="inline-flex items-center justify-center gap-gutter-xs bg-surface text-on-surface border border-deep-black rounded-sm px-gutter-md py-2.5 font-label text-label-md hover:bg-surface-container">
+                  <span>Kirim Email</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+              </article>
+            </div>
+
+            <!-- Address, Hours & Social Media -->
+            <div class="bg-surface border border-border rounded-sm p-gutter-xl">
+              <h2 class="font-headline text-headline-sm text-on-surface mb-gutter-lg">Informasi Operasional Studio</h2>
+              <dl class="divide-y divide-border border-t border-b border-border">
+                <div class="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <dt class="font-label text-label-md text-muted flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+                    Alamat Studio
+                  </dt>
+                  <dd class="sm:col-span-2 font-body text-body-md text-on-surface">[Alamat Lengkap Studio — Placeholder]</dd>
+                </div>
+                <div class="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <dt class="font-label text-label-md text-muted flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+                    Jam Operasional
+                  </dt>
+                  <dd class="sm:col-span-2 font-body text-body-md text-on-surface">[Senin–Sabtu, 09.00–17.00 WIB — Placeholder]</dd>
+                </div>
+                <div class="py-4 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                  <dt class="font-label text-label-md text-muted flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+                    Media Sosial
+                  </dt>
+                  <dd class="sm:col-span-2 flex flex-wrap items-center gap-gutter-sm">
+                    <a href="#" class="px-3 py-1.5 border border-border rounded-sm font-label text-label-sm text-on-surface hover:border-deep-black">[Instagram — Placeholder]</a>
+                    <a href="#" class="px-3 py-1.5 border border-border rounded-sm font-label text-label-sm text-on-surface hover:border-deep-black">[LinkedIn — Placeholder]</a>
+                    <a href="#" class="px-3 py-1.5 border border-border rounded-sm font-label text-label-sm text-on-surface hover:border-deep-black">[Lynk.id — Placeholder]</a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Right Column: Consultation CTA & Location Placeholder -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <!-- Consultation CTA Box -->
+            <div class="bg-surface-inverse text-on-surface-inverse border border-deep-black rounded-sm p-gutter-xl flex flex-col gap-gutter-md">
+              <span class="font-mono text-mono-sm text-light-gray uppercase tracking-widest">Pengajuan Layanan Resmi</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">
+                Ingin Mengajukan Layanan Secara Terstruktur?
+              </h2>
+              <p class="font-body text-body-md text-light-gray">
+                Gunakan formulir pengajuan layanan untuk mencatat kebutuhan spesifik Anda (satu formulir untuk satu layanan) dan langsung mendapatkan nomor referensi pengajuan.
+              </p>
+              <div class="pt-gutter-sm flex flex-col gap-gutter-sm">
+                <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-pure-white text-pure-black rounded-sm px-gutter-lg py-3 font-label text-label-lg hover:bg-off-white">
+                  <span>Buka Formulir Pengajuan Layanan</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+              <div class="border-t border-dark-gray pt-gutter-md mt-gutter-xs">
+                <p class="font-body text-body-sm text-light-gray">
+                  Catatan berkas: Lampiran file besar dikirim via tautan Google Drive pada formulir atau langsung melalui email resmi kami.
+                </p>
+              </div>
+            </div>
+
+            <!-- Neutral Location Map Placeholder -->
+            <div class="bg-surface border border-border rounded-sm overflow-hidden flex-1 flex flex-col">
+              <div class="flex-1 min-h-[200px] bg-surface-container flex flex-col items-center justify-center p-gutter-xl text-center gap-gutter-sm border-b border-border">
+                <span class="material-symbols-outlined text-[36px] text-muted" aria-hidden="true">map</span>
+                <p class="font-title text-title-md text-on-surface">Peta Lokasi Studio</p>
+                <p class="font-mono text-mono-sm text-muted">[Area Peta / Koordinat Lokasi — Placeholder]</p>
+              </div>
+              <div class="px-gutter-lg py-gutter-md bg-surface flex items-center justify-between">
+                <span class="font-body text-body-sm text-secondary">Kunjungan tatap muka sesuai janji temu</span>
+                <a href="#" class="font-label text-label-md text-on-surface hover:underline">Buka Peta</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PREMIUM FOOTER (Exact Shell Parity) -->
+    <footer class="bg-pure-black text-pure-white border-t border-dark-gray">
+      <div class="max-w-7xl mx-auto px-12 py-16 grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md">R</div>
+            <span class="font-display text-title-md tracking-wider uppercase">RAFFAW STUDIO</span>
+          </div>
+          <p class="font-body text-body-sm text-light-gray max-w-sm">
+            One Stop Creative &amp; Digital Solutions. Mitra tepercaya untuk percetakan, desain grafis, pengembangan sistem, dan produk digital.
+          </p>
+          <p class="font-mono text-mono-sm text-gray">[Alamat Resmi Studio — Placeholder]</p>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Navigasi</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Beranda</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Tentang Kami</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Katalog Layanan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Portofolio</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Produk Digital</a>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Layanan</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Percetakan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Desain Grafis</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengelolaan Sistem</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengembangan Sistem</a>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Kontak &amp; Jam Kerja</h3>
+          <p class="font-body text-body-sm text-light-gray">WhatsApp: [+62 8XX-XXXX-XXXX]</p>
+          <p class="font-body text-body-sm text-light-gray">Email: [email@raffawstudio.id]</p>
+          <p class="font-body text-body-sm text-light-gray">Jam Kerja: [Senin–Sabtu, 09.00–17.00]</p>
+          <div class="flex items-center gap-gutter-sm pt-2">
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">Instagram</a>
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-dark-gray">
+        <div class="max-w-7xl mx-auto px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-gray">© 2026 Raffaw Studio. Seluruh hak cipta dilindungi.</p>
+          <p class="font-mono text-mono-sm text-gray">Monochrome Editorial UI Reference</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

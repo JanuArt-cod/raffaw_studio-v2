@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catat Pembayaran Admin PWA — Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface-container text-on-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TASK FLOW CONTEXTUAL HEADER -->
+    <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button type="button" aria-label="Kembali ke pesanan" class="w-9 h-9 flex items-center justify-center rounded-sm border border-border bg-surface text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Catat Pembayaran</span>
+          <span class="font-mono text-label-sm text-muted" data-design-text-token="label-sm">ORD-2026-0089</span>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Dibayar Sebagian</span>
+    </header>
+
+    <!-- MAIN FORM CONTENT -->
+    <main class="flex-1 px-4 pt-5 pb-24 flex flex-col gap-5">
+
+      <!-- Order Balance Summary -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-3">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">PT Nusantara Karya Mandiri</span>
+          <span class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Pengembangan Aplikasi Web Kustom</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-border">
+          <div class="p-2 bg-surface-container rounded-sm">
+            <span class="font-mono text-label-sm text-muted block" data-design-text-token="label-sm">Total</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Rp 8,5 Jt</span>
+          </div>
+          <div class="p-2 bg-surface-container rounded-sm">
+            <span class="font-mono text-label-sm text-muted block" data-design-text-token="label-sm">Terbayar</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Rp 4,25 Jt</span>
+          </div>
+          <div class="p-2 bg-surface-inverse text-on-surface-inverse rounded-sm">
+            <span class="font-mono text-label-sm text-light-gray block" data-design-text-token="label-sm">Sisa</span>
+            <span class="font-mono text-mono-sm text-pure-white tabular-nums" data-design-text-token="mono-sm">Rp 4,25 Jt</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payment Entry Form -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-4">
+        <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rincian Pembayaran Baru</h2>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Jenis Pembayaran</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" class="py-2 px-2 border border-border bg-surface text-secondary rounded-sm font-label text-label-sm" data-design-text-token="label-sm">DP</button>
+            <button type="button" class="py-2 px-2 border border-border bg-surface text-secondary rounded-sm font-label text-label-sm" data-design-text-token="label-sm">Cicilan</button>
+            <button type="button" class="py-2 px-2 bg-primary text-on-primary rounded-sm font-label text-label-sm" data-design-text-token="label-sm">Pelunasan</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="pwa-pay-amount" class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Nominal Pembayaran (Rp)</label>
+          <input id="pwa-pay-amount" type="text" value="4.250.000" class="w-full bg-surface-container border border-primary rounded-sm px-3 py-2.5 font-mono text-mono-sm text-on-surface tabular-nums focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="flex items-center gap-1.5 text-secondary">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Batas maksimal Rp 4.250.000 (anti-kelebihan bayar aktif).</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label for="pwa-pay-method" class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Metode</label>
+            <select id="pwa-pay-method" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <option selected>Transfer BCA</option>
+              <option>QRIS Studio</option>
+              <option>Tunai</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="pwa-pay-date" class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Tanggal</label>
+            <input id="pwa-pay-date" type="text" value="11 Des 2026" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface tabular-nums focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="pwa-pay-note" class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Catatan Transaksi</label>
+          <input id="pwa-pay-note" type="text" value="Pelunasan tahap UAT sebelum deployment" class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        </div>
+      </section>
+
+      <!-- Previous Payment History -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-3">
+        <span class="font-label text-label-sm text-muted uppercase" data-design-text-token="label-sm">Riwayat Pembayaran Sebelumnya</span>
+        <div class="p-3 bg-surface-container border border-border rounded-sm flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">DP 50% (Tahap Awal)</span>
+            <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">09 Des 2026 • Transfer BCA</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Rp 4.250.000</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- STICKY BOTTOM SUBMIT BAR -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border p-4">
+      <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full bg-primary text-on-primary rounded-sm py-3 px-4 font-label text-label-lg flex items-center justify-center gap-2 hover:bg-secondary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+        <span data-design-text-token="label-lg">Simpan Pembayaran</span>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

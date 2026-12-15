@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajukan Layanan Mobile — Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface-container text-on-surface max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- CONTEXTUAL TASK-FLOW MOBILE HEADER -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="inline-flex items-center gap-1.5 min-h-[44px] pr-2 font-label text-label-md text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span>Kembali</span>
+      </a>
+      <span class="font-title text-title-md text-on-surface">Ajukan Layanan</span>
+      <span class="font-mono text-mono-sm text-muted">1/1</span>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-4 p-4 pb-8">
+
+      <!-- SELECTED SERVICE SUMMARY CARD -->
+      <section class="bg-surface border border-deep-black rounded-sm p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-mono-sm text-muted">DSN-01 • Desain Grafis</span>
+          <span class="px-2 py-0.5 border border-deep-black rounded-xs font-label text-label-sm text-on-surface">1 Layanan</span>
+        </div>
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">
+          Paket Desain Logo &amp; Identitas Dasar
+        </h1>
+        <p class="font-title text-title-md text-on-surface tabular-nums">Rp 1.250.000 <span class="font-body text-body-sm text-muted font-normal">(Harga Tetap)</span></p>
+      </section>
+
+      <!-- SECTION 1: DATA PELANGGAN -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-4">
+        <header class="border-b border-border pb-3">
+          <span class="font-mono text-mono-sm text-muted uppercase">Bagian 01</span>
+          <h2 class="font-title text-title-lg text-on-surface">Data Pelanggan &amp; Kontak</h2>
+        </header>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Nama Pelanggan / PIC *</span>
+          <input type="text" placeholder="Contoh: Ahmad Fauzan" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Nomor WhatsApp *</span>
+          <input type="tel" inputmode="numeric" placeholder="0812XXXXXXXX" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Email *</span>
+          <input type="email" inputmode="email" placeholder="nama@instansi.id" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Jenis Pelanggan *</span>
+          <select class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <option value="individu">Individu</option>
+            <option value="umkm" selected>UMKM</option>
+            <option value="sekolah">Sekolah / Institusi Pendidikan</option>
+            <option value="perusahaan">Perusahaan</option>
+            <option value="organisasi">Organisasi</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Nama Instansi / Perusahaan</span>
+          <input type="text" placeholder="Nama usaha atau instansi" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Alamat Lengkap *</span>
+          <textarea rows="2" placeholder="Masukkan alamat lengkap" class="w-full bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+        </label>
+      </section>
+
+      <!-- SECTION 2: PERTANYAAN DINAMIS LAYANAN -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-4">
+        <header class="border-b border-border pb-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-mono text-mono-sm text-muted uppercase">Bagian 02</span>
+            <h2 class="font-title text-title-lg text-on-surface">Detail Kebutuhan Layanan</h2>
+          </div>
+          <span class="px-2 py-0.5 bg-surface-container border border-border rounded-xs font-mono text-label-sm text-secondary">Dinamis</span>
+        </header>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Jenis Desain *</span>
+          <select class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <option selected>Pembuatan Logo Baru &amp; Brand Sheet</option>
+            <option>Pembaruan (Rebranding) Logo Lama</option>
+          </select>
+        </label>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="font-label text-label-md text-on-surface mb-1">Tujuan Desain *</legend>
+          <label class="min-h-[44px] flex items-center gap-2.5 px-3 border border-deep-black bg-surface-container rounded-sm">
+            <input type="radio" name="tujuan_mobile" checked class="text-primary border-outline focus:ring-primary">
+            <span class="font-body text-body-sm text-on-surface">Peluncuran Usaha Baru</span>
+          </label>
+          <label class="min-h-[44px] flex items-center gap-2.5 px-3 border border-border bg-surface rounded-sm">
+            <input type="radio" name="tujuan_mobile" class="text-primary border-outline focus:ring-primary">
+            <span class="font-body text-body-sm text-on-surface">Penyegaran Citra Merek</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-2">
+          <legend class="font-label text-label-md text-on-surface mb-1">Kelengkapan Tambahan</legend>
+          <label class="min-h-[44px] flex items-center gap-2.5 px-3 border border-border rounded-sm">
+            <input type="checkbox" checked class="rounded-xs text-primary border-outline focus:ring-primary">
+            <span class="font-body text-body-sm text-on-surface">Logo Primer &amp; Monokrom</span>
+          </label>
+          <label class="min-h-[44px] flex items-center gap-2.5 px-3 border border-border rounded-sm">
+            <input type="checkbox" class="rounded-xs text-primary border-outline focus:ring-primary">
+            <span class="font-body text-body-sm text-on-surface">Desain Kartu Nama &amp; Kop Surat</span>
+          </label>
+        </fieldset>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Jumlah Konsep</span>
+            <input type="number" value="2" min="1" max="5" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3 py-2 font-body text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Target Selesai</span>
+            <input type="date" value="2026-12-24" class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3 py-2 font-body text-body-sm">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Konsep &amp; Referensi *</span>
+          <textarea rows="3" placeholder="Ceritakan usaha dan gaya visual yang diinginkan..." class="w-full bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+        </label>
+      </section>
+
+      <!-- SECTION 3: GOOGLE DRIVE LINK & EMAIL INSTRUCTIONS (NO DIRECT UPLOAD) -->
+      <section class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-3">
+        <header class="border-b border-border pb-3">
+          <span class="font-mono text-mono-sm text-muted uppercase">Bagian 03</span>
+          <h2 class="font-title text-title-lg text-on-surface">Referensi Berkas</h2>
+        </header>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Tautan Google Drive (Opsional)</span>
+          <input type="url" placeholder="https://drive.google.com/..." class="w-full min-h-[44px] bg-surface border border-border rounded-sm px-3.5 py-2 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <div class="bg-surface-container border border-deep-black rounded-sm p-3.5 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-on-surface shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-secondary">
+            Tidak ada unggahan file langsung. Berkas tambahan dapat dikirim ke <span class="font-mono text-on-surface">[email@raffawstudio.id]</span> dengan menyertakan nomor referensi setelah formulir terkirim.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- STICKY MOBILE SUBMIT BAR -->
+    <footer class="sticky bottom-0 z-30 bg-surface border-t border-border p-4">
+      <button type="button" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-on-primary rounded-sm px-5 py-3 font-label text-label-lg">
+        <span>Kirim Pengajuan Layanan</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

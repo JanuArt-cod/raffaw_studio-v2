@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Raffaw Studio Admin">
+  <rect width="512" height="512" rx="64" fill="#111111" />
+  <rect x="24" y="24" width="464" height="464" rx="44" fill="none" stroke="#333333" stroke-width="8" />
+  <path d="M168 136h104c52 0 88 32 88 80 0 38-23 66-58 75l66 85h-64l-58-78h-24v78h-54V136zm54 46v72h46c24 0 38-13 38-36s-14-36-38-36h-46z" fill="#FFFFFF" />
+</svg>

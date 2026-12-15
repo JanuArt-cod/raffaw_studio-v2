@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Penawaran — Admin Raffaw Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface-container text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PERSISTENT ADMIN SIDEBAR NAVIGATION (Exact Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-inverse text-on-surface-inverse border-r border-dark-gray flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 border-b border-dark-gray flex items-center gap-3">
+          <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md" data-design-text-token="title-md">R</div>
+          <div class="flex flex-col">
+            <span class="font-display text-label-md tracking-wider text-pure-white uppercase" data-design-text-token="label-md">RAFFAW STUDIO</span>
+            <span class="font-mono text-label-sm text-light-gray" data-design-text-token="label-sm">Admin Workspace</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi Admin" class="p-3 flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Operasional</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md">Dasbor</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-2 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+                <span data-design-text-token="label-md">Permintaan</span>
+              </span>
+              <span class="px-1.5 py-0.5 bg-dark-gray text-pure-white rounded-xs font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-md">Pelanggan</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-sm bg-pure-white text-pure-black font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">request_quote</span>
+              <span data-design-text-token="label-md">Penawaran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-md">Pesanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-md">Pembayaran</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Katalog &amp; Alur</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">design_services</span>
+              <span data-design-text-token="label-md">Layanan</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dynamic_form</span>
+              <span data-design-text-token="label-md">Form Builder</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-md">Alur Kerja</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+              <span data-design-text-token="label-md">Portofolio</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-md">Produk Digital</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-3 py-1 font-mono text-label-sm text-gray uppercase tracking-wider" data-design-text-token="label-sm">Sistem</span>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-md">Pengguna &amp; Peran</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-sm text-light-gray hover:bg-dark-gray hover:text-pure-white font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-md">Pengaturan</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-dark-gray flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-dark-gray text-pure-white flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">SA</div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-pure-white" data-design-text-token="label-sm">Owner Studio</span>
+            <span class="font-mono text-label-sm text-gray" data-design-text-token="label-sm">Super Admin</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Keluar" class="text-light-gray hover:text-pure-white">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP NAVIGATION BAR (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-8 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md flex-1">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Cari nomor penawaran, pelanggan, atau layanan..." aria-label="Cari penawaran" class="w-full bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-1.5 font-body text-body-sm focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">11 Des 2026</span>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-gutter-md py-2 font-label text-label-md hover:bg-secondary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Buat Penawaran</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 flex flex-col gap-6">
+
+        <!-- Module Header & Filter Tabs -->
+        <div class="flex flex-col gap-4">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <span class="font-mono text-mono-sm text-muted uppercase tracking-widest" data-design-text-token="mono-sm">Manajemen Penawaran</span>
+              <h1 class="font-headline text-headline-lg text-on-surface mt-0.5 text-balance" data-design-text-token="headline-lg">Daftar Penawaran Harga &amp; Pratinjau PDF</h1>
+            </div>
+          </div>
+
+          <div role="tablist" aria-label="Filter Status Penawaran" class="flex items-center gap-6 border-b border-border overflow-x-auto">
+            <button type="button" role="tab" aria-selected="true" class="pb-2.5 border-b-2 border-primary font-label text-label-md text-on-surface whitespace-nowrap" data-design-text-token="label-md">Semua (28)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent font-label text-label-md text-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-md">Draf (4)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent font-label text-label-md text-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-md">Terkirim (9)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent font-label text-label-md text-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-md">Disetujui (12)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-2.5 border-b-2 border-transparent font-label text-label-md text-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-md">Kedaluwarsa (3)</button>
+          </div>
+        </div>
+
+        <!-- MASTER-DETAIL WORKSPACE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left: Quotation List (4 cols) -->
+          <section class="lg:col-span-4 bg-surface border border-border rounded-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-border bg-surface-container flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Daftar Penawaran</span>
+              <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">4 Teratas</span>
+            </div>
+            <div class="divide-y divide-border">
+              <!-- Selected Quotation -->
+              <button type="button" class="w-full text-left p-4 bg-surface-container border-l-4 border-primary flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">QTN-2026-0035</span>
+                  <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Terkirim</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SMA Negeri 03 Harapan</p>
+                <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Portal Akademik &amp; PPDB Sekolah</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">Berlaku s/d 25 Des 2026</span>
+                  <span data-design-text-token="label-sm">Rp 14.500.000</span>
+                </div>
+              </button>
+
+              <!-- Quotation 2 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">QTN-2026-0036</span>
+                  <span class="px-2 py-0.5 border border-outline border-dashed bg-surface rounded-xs font-label text-label-sm text-secondary" data-design-text-token="label-sm">Draf</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kedai Kopi Aksara</p>
+                <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Cetak Kemasan Kopi &amp; Stiker Label</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">Diubah 11 Des 2026</span>
+                  <span data-design-text-token="label-sm">Rp 2.850.000</span>
+                </div>
+              </button>
+
+              <!-- Quotation 3 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">QTN-2026-0034</span>
+                  <span class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm" data-design-text-token="label-sm">Disetujui</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">PT Nusantara Karya Mandiri</p>
+                <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Pengembangan Aplikasi Web Kustom</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">Dikonversi ke ORD-2026-0089</span>
+                  <span data-design-text-token="label-sm">Rp 8.500.000</span>
+                </div>
+              </button>
+
+              <!-- Quotation 4 -->
+              <button type="button" class="w-full text-left p-4 bg-surface hover:bg-surface-container flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">QTN-2026-0031</span>
+                  <span class="px-2 py-0.5 border border-border bg-surface-container rounded-xs font-label text-label-sm text-muted" data-design-text-token="label-sm">Kedaluwarsa</span>
+                </div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Yayasan Cendekia Bangsa</p>
+                <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Desain Identitas Visual &amp; Pedoman</p>
+                <div class="flex items-center justify-between text-muted font-mono text-label-sm pt-1 tabular-nums">
+                  <span data-design-text-token="label-sm">Berakhir 01 Des 2026</span>
+                  <span data-design-text-token="label-sm">Rp 4.500.000</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right: Quotation Editor & PDF Preview (8 cols) -->
+          <section class="lg:col-span-8 flex flex-col gap-6">
+
+            <!-- Quotation Detail & Itemized Editor -->
+            <div class="bg-surface border border-border rounded-sm p-6 flex flex-col gap-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-border">
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">QTN-2026-0035</span>
+                    <span class="px-2 py-0.5 border border-outline bg-surface rounded-xs font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Terkirim</span>
+                    <span class="font-mono text-label-sm text-muted tabular-nums" data-design-text-token="label-sm">Ref: INQ-2026-0141</span>
+                  </div>
+                  <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Portal Akademik &amp; PPDB Sekolah</h2>
+                  <p class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Kepada: SMA Negeri 03 Harapan (Ibu Ratna Sari) • Dibuat 10 Des 2026</p>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" class="inline-flex items-center gap-1.5 border border-outline bg-surface text-on-surface rounded-sm px-3 py-2 font-label text-label-md hover:bg-surface-container">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
+                    <span data-design-text-token="label-md">Pratinjau PDF</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 border border-outline bg-surface text-on-surface rounded-sm px-3 py-2 font-label text-label-md hover:bg-surface-container">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                    <span data-design-text-token="label-md">Tandai Disetujui</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-3.5 py-2 font-label text-label-md hover:bg-secondary">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">assignment_add</span>
+                    <span data-design-text-token="label-md">Konversi ke Pesanan</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Customer & Work Summary -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-surface-container border border-border rounded-sm flex flex-col gap-1.5">
+                  <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Detail Pelanggan</span>
+                  <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SMA Negeri 03 Harapan</p>
+                  <p class="font-body text-body-sm text-secondary tabular-nums" data-design-text-token="body-sm">Sekolah / Institusi Pendidikan • +62 813-9876-5432</p>
+                  <p class="font-body text-body-sm text-muted" data-design-text-token="body-sm">tu@sman03harapan.sch.id</p>
+                </div>
+                <div class="p-4 bg-surface-container border border-border rounded-sm flex flex-col gap-1.5">
+                  <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Deskripsi Pekerjaan</span>
+                  <p class="font-body text-body-sm text-on-surface text-pretty" data-design-text-token="body-sm">Perancangan dan pengembangan sistem PPDB daring terintegrasi dengan formulir verifikasi berkas siswa baru, dasbor panitia, serta domain resmi .sch.id selama 1 tahun.</p>
+                </div>
+              </div>
+
+              <!-- Itemized Pricing Table -->
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rincian Item &amp; Harga</h3>
+                  <button type="button" class="inline-flex items-center gap-1 text-on-surface font-label text-label-md hover:underline">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_circle_outline</span>
+                    <span data-design-text-token="label-md">Tambah Baris Item</span>
+                  </button>
+                </div>
+
+                <div class="border border-border rounded-sm overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-border bg-surface-container text-muted font-label text-label-sm uppercase">
+                        <th class="py-2.5 px-4">Deskripsi Item</th>
+                        <th class="py-2.5 px-3 text-center">Qty</th>
+                        <th class="py-2.5 px-3">Satuan</th>
+                        <th class="py-2.5 px-4 text-right">Harga Satuan</th>
+                        <th class="py-2.5 px-4 text-right">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border font-body text-body-sm">
+                      <tr>
+                        <td class="py-3 px-4 text-on-surface" data-design-text-token="body-sm">Perancangan UI/UX Portal &amp; Alur PPDB</td>
+                        <td class="py-3 px-3 text-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</td>
+                        <td class="py-3 px-3 text-secondary" data-design-text-token="body-sm">Paket</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Rp 3.500.000</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums text-on-surface" data-design-text-token="mono-sm">Rp 3.500.000</td>
+                      </tr>
+                      <tr>
+                        <td class="py-3 px-4 text-on-surface" data-design-text-token="body-sm">Pengembangan Modul Pendaftaran &amp; Verifikasi</td>
+                        <td class="py-3 px-3 text-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</td>
+                        <td class="py-3 px-3 text-secondary" data-design-text-token="body-sm">Sistem</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Rp 7.500.000</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums text-on-surface" data-design-text-token="mono-sm">Rp 7.500.000</td>
+                      </tr>
+                      <tr>
+                        <td class="py-3 px-4 text-on-surface" data-design-text-token="body-sm">Migrasi Data Siswa &amp; Pelatihan Admin Sekolah</td>
+                        <td class="py-3 px-3 text-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</td>
+                        <td class="py-3 px-3 text-secondary" data-design-text-token="body-sm">Sesi</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Rp 750.000</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums text-on-surface" data-design-text-token="mono-sm">Rp 1.500.000</td>
+                      </tr>
+                      <tr>
+                        <td class="py-3 px-4 text-on-surface" data-design-text-token="body-sm">Domain .sch.id &amp; Cloud Hosting (1 Tahun)</td>
+                        <td class="py-3 px-3 text-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</td>
+                        <td class="py-3 px-3 text-secondary" data-design-text-token="body-sm">Tahun</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Rp 2.000.000</td>
+                        <td class="py-3 px-4 text-right font-mono text-mono-sm tabular-nums text-on-surface" data-design-text-token="mono-sm">Rp 2.000.000</td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="border-t-2 border-primary bg-surface-container">
+                        <td colspan="4" class="py-3.5 px-4 text-right font-label text-label-md text-on-surface uppercase" data-design-text-token="label-md">Total Penawaran Otomatis</td>
+                        <td class="py-3.5 px-4 text-right font-display text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">Rp 14.500.000</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Notes & Terms -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 border border-border rounded-sm flex flex-col gap-1">
+                  <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Catatan &amp; Ketentuan Pembayaran</span>
+                  <p class="font-body text-body-sm text-secondary text-pretty" data-design-text-token="body-sm">DP 50% (Rp 7.250.000) sebelum tahap pengembangan dimulai, pelunasan 50% setelah uji coba sistem selesai. Estimasi pengerjaan 21 hari kerja.</p>
+                </div>
+                <div class="p-4 border border-border rounded-sm flex flex-col justify-between gap-2">
+                  <span class="font-mono text-label-sm text-muted uppercase" data-design-text-token="label-sm">Pratinjau Dokumen PDF Resmi</span>
+                  <div class="flex items-center justify-between bg-surface-container border border-border p-3 rounded-sm">
+                    <div class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-[20px] text-on-surface" aria-hidden="true">description</span>
+                      <div class="flex flex-col">
+                        <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">Penawaran-QTN-2026-0035.pdf</span>
+                        <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Siap cetak monokrom A4 • 2 halaman</span>
+                      </div>
+                    </div>
+                    <button type="button" class="px-3 py-1.5 border border-outline bg-surface rounded-sm font-label text-label-sm text-on-surface hover:bg-surface-inverse hover:text-on-surface-inverse" data-design-text-token="label-sm">Unduh PDF</button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

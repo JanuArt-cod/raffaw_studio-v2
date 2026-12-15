@@ -1,0 +1,488 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajukan Layanan — Raffaw Studio | One Stop Creative &amp; Digital Solutions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pure-black': '#000000',
+        'deep-black': '#111111',
+        'dark-gray': '#333333',
+        'medium-gray': '#666666',
+        'gray': '#999999',
+        'light-gray': '#CCCCCC',
+        'off-white': '#F5F5F5',
+        'pure-white': '#FFFFFF',
+        'primary': '#000000',
+        'on-primary': '#FFFFFF',
+        'secondary': '#333333',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container': '#F5F5F5',
+        'on-surface-container': '#111111',
+        'surface-container-high': '#CCCCCC',
+        'on-surface-container-high': '#111111',
+        'surface-inverse': '#111111',
+        'on-surface-inverse': '#FFFFFF',
+        'muted': '#666666',
+        'outline': '#666666',
+        'outline-variant': '#999999',
+        'border': '#CCCCCC',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- PUBLIC DESKTOP HEADER (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-7xl mx-auto px-12 h-20 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Wordmark -->
+        <a href="#" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">R</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-display text-label-lg tracking-wider text-on-surface uppercase">RAFFAW STUDIO</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Creative &amp; Digital Solutions</span>
+          </div>
+        </a>
+
+        <!-- Wide Horizontal Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Beranda</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Tentang Kami</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Layanan</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Portofolio</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Produk Digital</a>
+          <a href="#" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change py-1">Kontak</a>
+        </nav>
+
+        <!-- Primary Header Action -->
+        <div class="flex items-center gap-gutter-md">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary border border-primary rounded-sm px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:border-secondary">
+            <span data-design-text-token="label-lg">Ajukan Layanan</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 bg-surface-container">
+
+      <!-- 1. PAGE HEADER -->
+      <section class="border-b border-border bg-surface">
+        <div class="max-w-7xl mx-auto px-12 py-12">
+          <div class="flex flex-col gap-gutter-sm max-w-3xl">
+            <div class="flex items-center gap-gutter-sm">
+              <a href="#" class="inline-flex items-center gap-1 font-label text-label-md text-muted hover:text-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                <span>Kembali ke Katalog Layanan</span>
+              </a>
+              <span class="text-border">/</span>
+              <span class="font-mono text-mono-sm text-muted">Formulir Pengajuan</span>
+            </div>
+            <h1 data-design-text-token="display-md" class="font-display text-display-md text-on-surface">
+              Formulir Pengajuan Layanan
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-secondary">
+              Lengkapi informasi kontak dan spesifikasi kebutuhan di bawah ini. Setiap formulir pengajuan mewakili <strong>satu layanan spesifik</strong> agar tim kami dapat menyiapkan penawaran secara akurat.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MULTI-SECTION FORM + STICKY SUMMARY -->
+      <section class="py-12">
+        <div class="max-w-7xl mx-auto px-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Multi-Section Form -->
+          <form class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+            <!-- SECTION 1: LAYANAN YANG DIPILIH -->
+            <div class="bg-surface border border-border rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-border pb-gutter-md flex items-start justify-between gap-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-sm text-muted uppercase">Bagian 01</span>
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-0.5">
+                    Pilihan Layanan
+                  </h2>
+                </div>
+                <span class="px-2.5 py-1 border border-deep-black rounded-xs font-label text-label-sm text-on-surface">1 Layanan per Pengajuan</span>
+              </header>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kategori Layanan <span aria-hidden="true">*</span></span>
+                  <select class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                    <option value="desain-grafis" selected>Desain Grafis</option>
+                    <option value="percetakan">Percetakan</option>
+                    <option value="pengelolaan-sistem">Pengelolaan Sistem</option>
+                    <option value="pengembangan-sistem">Pengembangan Sistem</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Layanan <span aria-hidden="true">*</span></span>
+                  <select class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                    <option value="dsn-01" selected>Paket Desain Logo &amp; Identitas Dasar</option>
+                    <option value="dsn-02">Desain Materi Promosi &amp; Tata Letak</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <!-- SECTION 2: DATA PELANGGAN / PIC -->
+            <div class="bg-surface border border-border rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-border pb-gutter-md">
+                <span class="font-mono text-mono-sm text-muted uppercase">Bagian 02</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-0.5">
+                  Informasi Pelanggan &amp; Kontak
+                </h2>
+              </header>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                <!-- Nama Pelanggan / PIC -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Pelanggan / PIC <span aria-hidden="true">*</span></span>
+                  <input type="text" placeholder="Contoh: Ahmad Fauzan" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </label>
+
+                <!-- Nomor WhatsApp -->
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nomor WhatsApp Aktif <span aria-hidden="true">*</span></span>
+                  <input type="tel" inputmode="numeric" placeholder="Contoh: 0812XXXXXXXX" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Tim kami akan menghubungi nomor ini untuk tindak lanjut</span>
+                </label>
+
+                <!-- Email -->
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email <span aria-hidden="true">*</span></span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+                    <input type="email" placeholder="nama@instansi.id" inputmode="email" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-10 pr-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </div>
+                </label>
+
+                <!-- Jenis Pelanggan (Dropdown) -->
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Jenis Pelanggan <span aria-hidden="true">*</span></span>
+                  <select class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                    <option value>Pilih kategori pelanggan</option>
+                    <option value="individu">Individu</option>
+                    <option value="umkm" selected>UMKM</option>
+                    <option value="sekolah">Sekolah / Institusi Pendidikan</option>
+                    <option value="perusahaan">Perusahaan</option>
+                    <option value="organisasi">Organisasi</option>
+                  </select>
+                </label>
+
+                <!-- Nama Instansi / Perusahaan -->
+                <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Instansi / Perusahaan / Usaha</span>
+                  <input type="text" placeholder="Isi jika mewakili UMKM, sekolah, perusahaan, atau organisasi" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </label>
+
+                <!-- Alamat -->
+                <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Alamat Lengkap <span aria-hidden="true">*</span></span>
+                  <textarea rows="2" placeholder="Masukkan alamat domisili atau kantor untuk keperluan administrasi dan pengiriman" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <!-- SECTION 3: PERTANYAAN KHUSUS LAYANAN (DINAMIS) -->
+            <div class="bg-surface border border-border rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-border pb-gutter-md flex items-start justify-between gap-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-sm text-muted uppercase">Bagian 03</span>
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-0.5">
+                    Detail Kebutuhan: Paket Desain Logo &amp; Identitas Dasar
+                  </h2>
+                </div>
+                <span class="px-2.5 py-1 border border-border bg-surface-container rounded-xs font-mono text-mono-sm text-secondary">Pertanyaan Dinamis</span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-lg">
+                <!-- Dropdown -->
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface">Jenis Desain yang Dibutuhkan <span aria-hidden="true">*</span></span>
+                  <select class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                    <option value="logo-baru" selected>Pembuatan Logo Baru &amp; Brand Sheet</option>
+                    <option value="rebranding">Pembaruan (Rebranding) Logo Lama</option>
+                    <option value="identitas-lengkap">Identitas Visual + Alat Tulis Kantor</option>
+                  </select>
+                </label>
+
+                <!-- Single Selection (Radio Buttons) -->
+                <fieldset class="flex flex-col gap-gutter-sm">
+                  <legend class="font-label text-label-md text-on-surface mb-1">Tujuan Utama Desain <span aria-hidden="true">*</span></legend>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                    <label class="flex items-center gap-2.5 p-3 border border-deep-black bg-surface-container rounded-sm cursor-pointer">
+                      <input type="radio" name="tujuan_desain" value="peluncuran" checked class="text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Peluncuran Usaha Baru</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 border border-border bg-surface rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="radio" name="tujuan_desain" value="pembaruan" class="text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Penyegaran Citra Merek</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 border border-border bg-surface rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="radio" name="tujuan_desain" value="acara" class="text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Kebutuhan Program / Acara</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <!-- Multiple Selection (Checkboxes) -->
+                <fieldset class="flex flex-col gap-gutter-sm">
+                  <legend class="font-label text-label-md text-on-surface mb-1">Kelengkapan Turunan yang Diinginkan (Bisa pilih lebih dari satu)</legend>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                    <label class="flex items-center gap-2.5 p-3 border border-border rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="checkbox" checked class="rounded-xs text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Logo Primer &amp; Monokrom (Hitam/Putih)</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 border border-border rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="checkbox" checked class="rounded-xs text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Panduan Tipografi &amp; Palet Warna</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 border border-border rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="checkbox" class="rounded-xs text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Desain Kartu Nama &amp; Kop Surat</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 border border-border rounded-sm cursor-pointer hover:border-deep-black">
+                      <input type="checkbox" class="rounded-xs text-primary border-outline focus:ring-primary">
+                      <span class="font-body text-body-sm text-on-surface">Templat Profil Media Sosial</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+                  <!-- Short text -->
+                  <label class="md:col-span-1 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-surface">Gaya Visual / Konsep</span>
+                    <input type="text" placeholder="Contoh: Minimalis, Tegas" class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+
+                  <!-- Number -->
+                  <label class="md:col-span-1 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-surface">Jumlah Varian Konsep</span>
+                    <input type="number" min="1" max="5" value="2" class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+
+                  <!-- Date -->
+                  <label class="md:col-span-1 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-on-surface">Target Tanggal Selesai</span>
+                    <input type="date" value="2026-12-24" class="w-full bg-surface text-on-surface border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                </div>
+
+                <!-- Long text -->
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-on-surface">Deskripsi Konsep &amp; Catatan Referensi <span aria-hidden="true">*</span></span>
+                  <textarea rows="4" placeholder="Jelaskan profil singkat usaha Anda, nilai yang ingin ditonjolkan, atau referensi gaya desain yang disukai..." class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm px-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <!-- SECTION 4: TAUTAN BERKAS & INSTRUKSI EMAIL (TANPA UPLOAD LANGSUNG) -->
+            <div class="bg-surface border border-border rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-border pb-gutter-md">
+                <span class="font-mono text-mono-sm text-muted uppercase">Bagian 04</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mt-0.5">
+                  Materi Pendukung &amp; Referensi Berkas
+                </h2>
+              </header>
+
+              <!-- Google Drive Link Field -->
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface">Tautan Google Drive (Opsional)</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-muted absolute left-3 pointer-events-none" aria-hidden="true">link</span>
+                  <input type="url" placeholder="https://drive.google.com/drive/folders/..." class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-10 pr-gutter-md py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </div>
+                <span class="font-body text-body-sm text-muted">Pastikan akses tautan Google Drive diatur ke &#34;Siapa saja yang memiliki link dapat melihat&#34;.</span>
+              </label>
+
+              <!-- Email Instructions Box (No direct file upload) -->
+              <div class="bg-surface-container border border-deep-black rounded-sm p-gutter-lg flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-on-surface mt-0.5 shrink-0" aria-hidden="true">info</span>
+                <div class="flex flex-col gap-1">
+                  <p class="font-title text-title-md text-on-surface">Instruksi Pengiriman Berkas via Email</p>
+                  <p class="font-body text-body-sm text-secondary">
+                    Formulir ini tidak menerima unggahan berkas langsung. Jika Anda ingin mengirimkan materi tambahan (logo lama, naskah, atau contoh desain), silakan kirim melalui email ke <span class="font-mono text-on-surface">[email@raffawstudio.id]</span> setelah mengirim formulir ini dengan mencantumkan <strong>Nomor Referensi Pengajuan</strong> pada subjek email.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </form>
+
+          <!-- Right Column: Sticky Summary Panel -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-28 flex flex-col gap-gutter-lg">
+            <div class="bg-surface border border-deep-black rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-border pb-gutter-md">
+                <span class="font-mono text-mono-sm text-muted uppercase">Ringkasan Pengajuan</span>
+                <h2 class="font-headline text-headline-sm text-on-surface mt-1">Paket Desain Logo &amp; Identitas Dasar</h2>
+              </header>
+
+              <dl class="flex flex-col gap-3 font-body text-body-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="text-muted">Kategori</dt>
+                  <dd class="text-on-surface font-medium">Desain Grafis</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="text-muted">Kode Layanan</dt>
+                  <dd class="font-mono text-on-surface">DSN-01</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="text-muted">Skema Harga</dt>
+                  <dd class="text-on-surface font-medium">Harga Tetap</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-border">
+                  <dt class="font-label text-label-md text-on-surface">Estimasi Biaya</dt>
+                  <dd class="font-headline text-headline-sm text-on-surface tabular-nums">Rp 1.250.000</dd>
+                </div>
+              </dl>
+
+              <div class="bg-surface-container border border-border rounded-sm p-gutter-md">
+                <p class="font-body text-body-sm text-secondary">
+                  Pengajuan ini gratis dan belum mengikat pembayaran. Tim kami akan meninjau kebutuhan Anda dan mengirimkan konfirmasi melalui WhatsApp.
+                </p>
+              </div>
+
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary border border-primary rounded-sm px-gutter-lg py-3.5 font-label text-label-lg hover:bg-secondary">
+                <span>Kirim Pengajuan Layanan</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PREMIUM FOOTER (Exact Shell Parity) -->
+    <footer class="bg-pure-black text-pure-white border-t border-dark-gray">
+      <div class="max-w-7xl mx-auto px-12 py-16 grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md">R</div>
+            <span class="font-display text-title-md tracking-wider uppercase">RAFFAW STUDIO</span>
+          </div>
+          <p class="font-body text-body-sm text-light-gray max-w-sm">
+            One Stop Creative &amp; Digital Solutions. Mitra tepercaya untuk percetakan, desain grafis, pengembangan sistem, dan produk digital.
+          </p>
+          <p class="font-mono text-mono-sm text-gray">[Alamat Resmi Studio — Placeholder]</p>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Navigasi</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Beranda</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Tentang Kami</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Katalog Layanan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Portofolio</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Produk Digital</a>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Layanan</h3>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Percetakan</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Desain Grafis</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengelolaan Sistem</a>
+          <a href="#" class="font-body text-body-sm text-light-gray hover:text-pure-white">Pengembangan Sistem</a>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Kontak &amp; Jam Kerja</h3>
+          <p class="font-body text-body-sm text-light-gray">WhatsApp: [+62 8XX-XXXX-XXXX]</p>
+          <p class="font-body text-body-sm text-light-gray">Email: [email@raffawstudio.id]</p>
+          <p class="font-body text-body-sm text-light-gray">Jam Kerja: [Senin–Sabtu, 09.00–17.00]</p>
+          <div class="flex items-center gap-gutter-sm pt-2">
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">Instagram</a>
+            <a href="#" class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-dark-gray">
+        <div class="max-w-7xl mx-auto px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-gray">© 2026 Raffaw Studio. Seluruh hak cipta dilindungi.</p>
+          <p class="font-mono text-mono-sm text-gray">Monochrome Editorial UI Reference</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
