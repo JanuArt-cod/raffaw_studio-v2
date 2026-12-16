@@ -320,6 +320,9 @@ const deleteSelectedRole = () => {
                         <h2 class="font-title text-title-lg text-on-surface">
                             {{ editingUser ? `Kelola Pengguna: ${editingUser.name}` : 'Tambah Pengguna Admin Baru' }}
                         </h2>
+                        <p v-if="editingUser?.is_super_admin" class="font-body text-body-sm text-muted">
+                            Peran Super Admin Utama dan status aktif terkunci untuk mencegah lockout. Anda dapat memperbarui nama, email login, dan kata sandi.
+                        </p>
                     </div>
                     <button
                         type="button"
@@ -365,7 +368,8 @@ const deleteSelectedRole = () => {
                         <select
                             v-model="userForm.role_id"
                             required
-                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                            :disabled="Boolean(editingUser?.is_super_admin)"
+                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none disabled:opacity-60"
                         >
                             <option
                                 v-for="role in roles"
@@ -412,7 +416,8 @@ const deleteSelectedRole = () => {
                         <span class="font-label text-label-sm text-on-surface uppercase">Status Akun</span>
                         <select
                             v-model="userForm.status"
-                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                            :disabled="Boolean(editingUser?.is_super_admin)"
+                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none disabled:opacity-60"
                         >
                             <option value="active">Aktif (Dapat Masuk)</option>
                             <option value="inactive">Nonaktif (Akses Diblokir)</option>
@@ -580,21 +585,21 @@ const deleteSelectedRole = () => {
                                 </div>
                             </div>
 
-                            <span
-                                v-if="user.is_super_admin"
-                                class="font-mono text-label-sm text-muted shrink-0"
-                            >
-                                Akses Penuh Terkunci
-                            </span>
-
                             <button
-                                v-else-if="can('users.update')"
+                                v-if="user.is_super_admin ? Boolean(authUser?.is_super_admin) : can('users.update')"
                                 type="button"
                                 class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container shrink-0"
                                 @click="openEditUser(user)"
                             >
                                 Kelola
                             </button>
+
+                            <span
+                                v-else-if="user.is_super_admin"
+                                class="font-mono text-label-sm text-muted shrink-0"
+                            >
+                                Akses Penuh Terkunci
+                            </span>
                         </div>
 
                         <div v-if="filteredUsers.length === 0" class="p-6 text-center font-body text-body-sm text-muted">

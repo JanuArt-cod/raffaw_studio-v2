@@ -25,6 +25,18 @@ const page = usePage();
 
 const siteSettings = computed(() => page.props.siteSettings ?? {});
 
+const studioAddress = computed(
+    () => siteSettings.value.studio_address || siteSettings.value.address || 'Indonesia'
+);
+
+const studioWhatsapp = computed(
+    () => siteSettings.value.whatsapp_number || siteSettings.value.whatsapp || '—'
+);
+
+const studioEmail = computed(
+    () => siteSettings.value.submission_email || siteSettings.value.email || '—'
+);
+
 const missions = [
     'Menghadirkan layanan percetakan dan desain grafis berstandar tinggi dengan ketepatan spesifikasi produksi.',
     'Membangun dan memelihara sistem web yang andal, terstruktur, aman, dan mudah dikelola oleh tim internal.',
@@ -75,7 +87,7 @@ const clientSegments = [
     <component :is="isMobileLayout ? PublicMobileLayout : PublicDesktopLayout">
         <div class="flex flex-col">
             <!-- 1. Hero / Studio Introduction -->
-            <section class="border-b border-border bg-surface">
+            <section data-motion-section class="border-b border-border bg-surface">
                 <div class="max-w-7xl mx-auto px-5 lg:px-8 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-8 flex flex-col gap-3">
                         <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
@@ -90,19 +102,28 @@ const clientSegments = [
                     </div>
 
                     <div class="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-3">
-                        <div class="bg-surface-container border border-border rounded-sm p-4">
+                        <div
+                            data-motion-stagger
+                            class="raffaw-stagger-item bg-surface-container border border-border rounded-sm p-4 transition-colors duration-200 hover:border-deep-black"
+                        >
                             <span class="font-mono text-label-sm text-muted uppercase">Bidang Layanan</span>
                             <p class="font-headline text-headline-sm text-on-surface tabular-nums mt-0.5">
                                 {{ serviceCategoriesCount }} Kategori
                             </p>
                         </div>
-                        <div class="bg-surface-container border border-border rounded-sm p-4">
+                        <div
+                            data-motion-stagger
+                            class="raffaw-stagger-item bg-surface-container border border-border rounded-sm p-4 transition-colors duration-200 hover:border-deep-black"
+                        >
                             <span class="font-mono text-label-sm text-muted uppercase">Layanan Aktif</span>
                             <p class="font-headline text-headline-sm text-on-surface tabular-nums mt-0.5">
                                 {{ activeServicesCount }} Layanan
                             </p>
                         </div>
-                        <div class="bg-surface-container border border-border rounded-sm p-4">
+                        <div
+                            data-motion-stagger
+                            class="raffaw-stagger-item bg-surface-container border border-border rounded-sm p-4 transition-colors duration-200 hover:border-deep-black"
+                        >
                             <span class="font-mono text-label-sm text-muted uppercase">Portofolio Terbit</span>
                             <p class="font-headline text-headline-sm text-on-surface tabular-nums mt-0.5">
                                 {{ publishedPortfoliosCount }} Karya
@@ -113,7 +134,7 @@ const clientSegments = [
             </section>
 
             <!-- 2. Brand Story & Vision / Mission -->
-            <section class="border-b border-border bg-surface-container">
+            <section data-motion-section class="border-b border-border bg-surface-container">
                 <div class="max-w-7xl mx-auto px-5 lg:px-8 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <div class="lg:col-span-5 flex flex-col gap-4">
                         <div>
@@ -129,7 +150,10 @@ const clientSegments = [
                             {{ siteSettings.studio_name || 'Raffaw Studio' }} hadir untuk menjawab kebutuhan pelaku usaha dan institusi yang ingin menyelesaikan kebutuhan desain, produksi cetak, hingga pengembangan aplikasi web secara terpadu dalam satu alur kerja yang terukur.
                         </p>
 
-                        <div class="bg-surface-inverse text-on-surface-inverse border border-deep-black rounded-sm p-6 flex flex-col gap-2 mt-2">
+                        <div
+                            data-motion-stagger
+                            class="raffaw-stagger-item bg-surface-inverse text-on-surface-inverse border border-deep-black rounded-sm p-6 flex flex-col gap-2 mt-2"
+                        >
                             <span class="font-mono text-mono-sm text-light-gray uppercase">Visi Studio</span>
                             <p class="font-title text-title-lg text-pure-white">
                                 Menjadi mitra solusi kreatif dan digital terpadu yang tepercaya, presisi, dan relevan bagi pertumbuhan bisnis serta institusi di Indonesia.
@@ -137,7 +161,10 @@ const clientSegments = [
                         </div>
                     </div>
 
-                    <div class="lg:col-span-7 bg-surface border border-border rounded-sm p-6 lg:p-8 flex flex-col gap-4">
+                    <div
+                        data-motion-stagger
+                        class="raffaw-stagger-item lg:col-span-7 bg-surface border border-border rounded-sm p-6 lg:p-8 flex flex-col gap-4"
+                    >
                         <div>
                             <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
                                 Arah Kerja
@@ -151,7 +178,8 @@ const clientSegments = [
                             <li
                                 v-for="(mission, idx) in missions"
                                 :key="idx"
-                                class="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5"
+                                data-motion-stagger
+                                class="raffaw-stagger-item py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5"
                             >
                                 <span class="font-mono text-mono-sm text-on-surface font-semibold">
                                     {{ String(idx + 1).padStart(2, '0') }}
@@ -166,7 +194,7 @@ const clientSegments = [
             </section>
 
             <!-- 3. Business Values -->
-            <section class="border-b border-border bg-surface">
+            <section data-motion-section class="border-b border-border bg-surface">
                 <div class="max-w-7xl mx-auto px-5 lg:px-8 py-10 lg:py-14 flex flex-col gap-6">
                     <div>
                         <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
@@ -181,7 +209,8 @@ const clientSegments = [
                         <article
                             v-for="val in values"
                             :key="val.title"
-                            class="bg-surface-container border border-border rounded-sm p-5 flex flex-col gap-2.5"
+                            data-motion-stagger
+                            class="raffaw-stagger-item bg-surface-container border border-border rounded-sm p-5 flex flex-col gap-2.5 transition-all duration-300 hover:border-deep-black hover:bg-surface hover:-translate-y-0.5"
                         >
                             <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">
                                 {{ val.icon }}
@@ -198,19 +227,22 @@ const clientSegments = [
             </section>
 
             <!-- 4. Official Studio Identity & Audience -->
-            <section class="bg-surface-container">
+            <section data-motion-section class="bg-surface-container">
                 <div class="max-w-7xl mx-auto px-5 lg:px-8 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     <div class="lg:col-span-7 flex flex-col gap-4">
                         <div>
                             <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                                Identitas Resmi
+                                Identitas
                             </span>
                             <h2 class="font-headline text-headline-sm text-on-surface mt-1">
-                                Informasi Studio &amp; Operasional
+                                Informasi Operasional
                             </h2>
                         </div>
 
-                        <dl class="divide-y divide-border border border-border rounded-sm bg-surface px-5">
+                        <dl
+                            data-motion-stagger
+                            class="raffaw-stagger-item divide-y divide-border border border-border rounded-sm bg-surface px-5"
+                        >
                             <div class="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
                                 <dt class="font-label text-label-sm text-muted uppercase">Nama Studio</dt>
                                 <dd class="font-body text-body-md text-on-surface font-medium">
@@ -220,25 +252,28 @@ const clientSegments = [
                             <div class="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
                                 <dt class="font-label text-label-sm text-muted uppercase">Alamat Studio</dt>
                                 <dd class="font-body text-body-sm text-secondary sm:text-right max-w-md">
-                                    {{ siteSettings.address || 'Indonesia' }}
+                                    {{ studioAddress }}
                                 </dd>
                             </div>
                             <div class="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
                                 <dt class="font-label text-label-sm text-muted uppercase">Jam Operasional</dt>
                                 <dd class="font-mono text-mono-sm text-secondary">
-                                    {{ siteSettings.operational_hours || 'Senin – Sabtu, 09.00 – 17.00 WIB' }}
+                                    {{ siteSettings.operational_hours || 'Senin – Jumat, 09.00 – 14.00 WIB' }}
                                 </dd>
                             </div>
                             <div class="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-                                <dt class="font-label text-label-sm text-muted uppercase">Kontak Resmi</dt>
+                                <dt class="font-label text-label-sm text-muted uppercase">Kontak</dt>
                                 <dd class="font-mono text-mono-sm text-secondary">
-                                    {{ siteSettings.whatsapp || '—' }} • {{ siteSettings.email || '—' }}
+                                    {{ studioWhatsapp }} • {{ studioEmail }}
                                 </dd>
                             </div>
                         </dl>
                     </div>
 
-                    <div class="lg:col-span-5 bg-surface border border-border rounded-sm p-6 flex flex-col gap-5">
+                    <div
+                        data-motion-stagger
+                        class="raffaw-stagger-item lg:col-span-5 bg-surface border border-border rounded-sm p-6 flex flex-col gap-5"
+                    >
                         <div class="flex flex-col gap-2">
                             <span class="font-mono text-mono-sm text-muted uppercase">Segmen Pelanggan</span>
                             <h3 class="font-title text-title-lg text-on-surface">
@@ -248,7 +283,7 @@ const clientSegments = [
                                 <span
                                     v-for="segment in clientSegments"
                                     :key="segment"
-                                    class="px-3 py-1.5 border border-border bg-surface-container rounded-sm font-label text-label-sm text-on-surface"
+                                    class="px-3 py-1.5 border border-border bg-surface-container rounded-sm font-label text-label-sm text-on-surface transition-colors duration-200 hover:border-deep-black"
                                 >
                                     {{ segment }}
                                 </span>
@@ -258,16 +293,21 @@ const clientSegments = [
                         <div class="pt-4 border-t border-border flex flex-col gap-2.5">
                             <Link
                                 href="/ajukan"
-                                class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-on-primary rounded-sm px-5 py-3 font-label text-label-lg hover:bg-secondary"
+                                class="group w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-on-primary rounded-sm px-5 py-3 font-label text-label-lg hover:bg-secondary transition-colors duration-state-change"
                             >
-                                <span>Konsultasikan Kebutuhan Anda</span>
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                                <span>Konsultasikan</span>
+                                <span
+                                    class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-1"
+                                    aria-hidden="true"
+                                >
+                                    arrow_forward
+                                </span>
                             </Link>
                             <Link
                                 href="/kontak"
-                                class="w-full min-h-[44px] inline-flex items-center justify-center border border-border bg-surface text-on-surface rounded-sm px-4 py-2.5 font-label text-label-md hover:bg-surface-container"
+                                class="w-full min-h-[44px] inline-flex items-center justify-center border border-border bg-surface text-on-surface rounded-sm px-4 py-2.5 font-label text-label-md hover:bg-surface-container transition-colors duration-state-change"
                             >
-                                Lihat Halaman Kontak
+                                Hubungi Kami
                             </Link>
                         </div>
                     </div>

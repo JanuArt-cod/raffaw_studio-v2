@@ -1,8 +1,13 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import RunningTextBanner from '../../components/public/shared/RunningTextBanner.vue';
+import { usePageMotion } from '../../composables/usePageMotion';
 
 const page = usePage();
+const mainRef = ref(null);
+usePageMotion(mainRef);
+
 const currentUrl = computed(() => page.url.split('?')[0]);
 const siteSettings = computed(() => page.props.siteSettings ?? {});
 
@@ -12,6 +17,7 @@ const navItems = [
     { label: 'Layanan', href: '/layanan' },
     { label: 'Portofolio', href: '/portofolio' },
     { label: 'Produk Digital', href: '/produk-digital' },
+    { label: 'Cek Status', href: '/cek-status' },
     { label: 'Kontak', href: '/kontak' },
 ];
 
@@ -33,13 +39,25 @@ const isActive = (href) => {
 const socialLinks = computed(() => {
     const items = [];
     if (siteSettings.value.instagram_url) {
-        items.push({ label: 'Instagram', url: siteSettings.value.instagram_url });
+        items.push({
+            key: 'instagram',
+            label: 'Instagram',
+            url: siteSettings.value.instagram_url,
+        });
     }
     if (siteSettings.value.linkedin_url) {
-        items.push({ label: 'LinkedIn', url: siteSettings.value.linkedin_url });
+        items.push({
+            key: 'linkedin',
+            label: 'LinkedIn',
+            url: siteSettings.value.linkedin_url,
+        });
     }
     if (siteSettings.value.digital_products_store_url) {
-        items.push({ label: 'Lynk.id', url: siteSettings.value.digital_products_store_url });
+        items.push({
+            key: 'store',
+            label: 'Toko Digital',
+            url: siteSettings.value.digital_products_store_url,
+        });
     }
 
     return items;
@@ -47,68 +65,80 @@ const socialLinks = computed(() => {
 </script>
 
 <template>
-    <div class="h-full overflow-hidden flex flex-col bg-surface text-on-surface">
-        <!-- PUBLIC DESKTOP HEADER (TERKUNCI) -->
-        <header class="shrink-0 z-30 bg-surface border-b border-border">
+    <div class="raffaw-public-shell min-h-screen flex flex-col bg-surface text-on-surface">
+        <!-- RUNNING TEXT MARQUEE -->
+        <RunningTextBanner />
+
+        <!-- STICKY DESKTOP HEADER -->
+        <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-xs border-b border-border transition-colors duration-state-change">
             <div class="max-w-7xl mx-auto px-12 h-20 flex items-center justify-between gap-gutter-lg">
-                <!-- Brand Wordmark -->
-                <Link
-                    href="/"
-                    class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                >
-                    <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">
+                <!-- Brand Identity -->
+                <Link href="/" class="group flex items-center gap-3">
+                    <div class="w-9 h-9 bg-primary text-on-primary flex items-center justify-center font-display text-title-lg transition-transform duration-200 group-hover:scale-105">
                         R
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-display text-label-lg tracking-wider text-on-surface uppercase">
+                        <span class="font-display text-title-md tracking-wider text-on-surface uppercase">
                             {{ siteSettings.studio_name || 'RAFFAW STUDIO' }}
                         </span>
                         <span class="font-label text-label-sm text-muted">
-                            Creative &amp; Digital Solutions
+                            {{ siteSettings.studio_tagline || 'One Stop Creative & Digital Solutions' }}
                         </span>
                     </div>
                 </Link>
 
-                <!-- Wide Horizontal Navigation -->
-                <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-gutter-xl">
+                <!-- Primary Navigation -->
+                <nav aria-label="Navigasi Utama" class="flex items-center gap-gutter-lg">
                     <Link
                         v-for="item in navItems"
                         :key="item.href"
                         :href="item.href"
                         :aria-current="isActive(item.href) ? 'page' : undefined"
                         :class="[
-                            'font-label text-label-lg py-1 transition-colors duration-state-change',
+                            'relative py-2 font-label text-label-lg transition-colors duration-state-change ease-state-change',
                             isActive(item.href)
-                                ? 'text-on-surface border-b-2 border-primary'
-                                : 'text-muted hover:text-on-surface',
+                                ? 'text-on-surface after:scale-x-100'
+                                : 'text-secondary hover:text-on-surface after:scale-x-0 hover:after:scale-x-100',
+                            'after:content-[\'\'] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2px] after:bg-primary after:origin-left after:transition-transform after:duration-200',
                         ]"
                     >
                         {{ item.label }}
                     </Link>
                 </nav>
 
-                <!-- Primary Header Action -->
+                <!-- Primary CTA -->
                 <div class="flex items-center gap-gutter-md">
                     <Link
                         href="/ajukan"
-                        class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary border border-primary rounded-sm px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:border-secondary"
+                        class="group inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary rounded-sm px-5 py-2.5 font-label text-label-lg transition-all duration-150 hover:bg-secondary active:scale-[0.99]"
                     >
                         <span>Ajukan Layanan</span>
+                        <span
+                            class="material-symbols-outlined text-[18px] raffaw-icon-shift"
+                            aria-hidden="true"
+                        >
+                            arrow_forward
+                        </span>
                     </Link>
                 </div>
             </div>
         </header>
 
-        <!-- HANYA AREA CONTENT & FOOTER YANG SCROLL -->
-        <main scroll-region class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col">
-            <div class="flex-1">
-                <slot />
-            </div>
+        <!-- MAIN CONTENT SLOT WITH PAGE ROUTE TRANSITION -->
+        <main ref="mainRef" class="flex-1 flex flex-col">
+            <Transition name="raffaw-page" mode="out-in">
+                <div :key="currentUrl" class="flex-1 flex flex-col">
+                    <slot />
+                </div>
+            </Transition>
+        </main>
 
-            <!-- PREMIUM FOOTER -->
-            <footer class="bg-pure-black text-pure-white border-t border-dark-gray">
-                <div class="max-w-7xl mx-auto px-12 py-16 grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
-                    <div class="md:col-span-5 flex flex-col gap-gutter-md">
+        <!-- PREMIUM MONOCHROME FOOTER -->
+        <footer class="bg-pure-black text-pure-white border-t border-dark-gray">
+            <div class="max-w-7xl mx-auto px-12 py-16">
+                <div class="grid grid-cols-12 gap-gutter-xl pb-12 border-b border-dark-gray">
+                    <!-- Studio Info -->
+                    <div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter-md">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 bg-pure-white text-pure-black flex items-center justify-center font-display text-title-md">
                                 R
@@ -118,74 +148,85 @@ const socialLinks = computed(() => {
                             </span>
                         </div>
                         <p class="font-body text-body-sm text-light-gray max-w-sm">
-                            One Stop Creative &amp; Digital Solutions. Mitra tepercaya untuk percetakan, desain grafis, pengembangan sistem, dan produk digital.
+                            {{ siteSettings.studio_tagline || 'One Stop Creative & Digital Solutions' }}. Percetakan, desain grafis, sistem web, dan produk digital siap pakai.
                         </p>
-                        <p class="font-mono text-mono-sm text-gray">
-                            {{ siteSettings.studio_address || 'Indonesia' }}
-                        </p>
-                    </div>
-
-                    <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-                        <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Navigasi</h3>
-                        <Link href="/" class="font-body text-body-sm text-light-gray hover:text-pure-white">Beranda</Link>
-                        <Link href="/tentang-kami" class="font-body text-body-sm text-light-gray hover:text-pure-white">Tentang Kami</Link>
-                        <Link href="/layanan" class="font-body text-body-sm text-light-gray hover:text-pure-white">Katalog Layanan</Link>
-                        <Link href="/portofolio" class="font-body text-body-sm text-light-gray hover:text-pure-white">Portofolio</Link>
-                        <Link href="/produk-digital" class="font-body text-body-sm text-light-gray hover:text-pure-white">Produk Digital</Link>
-                        <Link href="/kontak" class="font-body text-body-sm text-light-gray hover:text-pure-white">Kontak</Link>
-                    </div>
-
-                    <div class="md:col-span-2 flex flex-col gap-gutter-sm">
-                        <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Layanan</h3>
-                        <Link
-                            v-for="srvLink in serviceFooterLinks"
-                            :key="srvLink.href"
-                            :href="srvLink.href"
-                            class="font-body text-body-sm text-light-gray hover:text-pure-white"
-                        >
-                            {{ srvLink.label }}
-                        </Link>
-                        <Link href="/ajukan" class="font-body text-body-sm text-pure-white underline pt-1">
-                            Ajukan Layanan
-                        </Link>
-                    </div>
-
-                    <div class="md:col-span-3 flex flex-col gap-gutter-sm">
-                        <h3 class="font-label text-label-md uppercase tracking-wider text-pure-white mb-1">Kontak &amp; Jam Kerja</h3>
-                        <p class="font-body text-body-sm text-light-gray">
-                            WhatsApp: {{ siteSettings.whatsapp_number || '—' }}
-                        </p>
-                        <p class="font-body text-body-sm text-light-gray break-all">
-                            Email: {{ siteSettings.submission_email || '—' }}
-                        </p>
-                        <p class="font-body text-body-sm text-light-gray">
-                            Jam Kerja: {{ siteSettings.operational_hours || 'Senin–Sabtu, 09.00–17.00 WIB' }}
-                        </p>
-                        <div v-if="socialLinks.length > 0" class="flex flex-wrap items-center gap-gutter-sm pt-2">
+                        <div v-if="socialLinks.length > 0" class="flex flex-wrap items-center gap-2 pt-1">
                             <a
-                                v-for="soc in socialLinks"
-                                :key="soc.label"
-                                :href="soc.url"
+                                v-for="social in socialLinks"
+                                :key="social.key"
+                                :href="social.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="px-2.5 py-1 border border-dark-gray rounded-xs font-label text-label-sm text-light-gray hover:border-pure-white"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dark-gray rounded-sm font-label text-label-sm text-light-gray hover:text-pure-white hover:border-pure-white transition-colors duration-state-change"
                             >
-                                {{ soc.label }}
+                                <span>{{ social.label }}</span>
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
                             </a>
                         </div>
                     </div>
-                </div>
-                <div class="border-t border-dark-gray">
-                    <div class="max-w-7xl mx-auto px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
-                        <p class="font-body text-body-sm text-gray">
-                            © {{ new Date().getFullYear() }} {{ siteSettings.studio_name || 'Raffaw Studio' }}. Seluruh hak cipta dilindungi.
-                        </p>
-                        <Link href="/ajukan" class="font-mono text-mono-sm text-light-gray hover:text-pure-white">
-                            Formulir Pengajuan Layanan →
+
+                    <!-- Navigation Links -->
+                    <div class="col-span-6 lg:col-span-2 flex flex-col gap-gutter-sm">
+                        <span class="font-mono text-mono-sm text-gray uppercase tracking-wider mb-1">
+                            Navigasi
+                        </span>
+                        <Link
+                            v-for="item in navItems"
+                            :key="item.href"
+                            :href="item.href"
+                            class="font-body text-body-sm text-light-gray hover:text-pure-white transition-colors duration-state-change"
+                        >
+                            {{ item.label }}
                         </Link>
                     </div>
+
+                    <!-- Service Categories -->
+                    <div class="col-span-6 lg:col-span-3 flex flex-col gap-gutter-sm">
+                        <span class="font-mono text-mono-sm text-gray uppercase tracking-wider mb-1">
+                            Kategori Layanan
+                        </span>
+                        <Link
+                            v-for="srv in serviceFooterLinks"
+                            :key="srv.href"
+                            :href="srv.href"
+                            class="font-body text-body-sm text-light-gray hover:text-pure-white transition-colors duration-state-change"
+                        >
+                            {{ srv.label }}
+                        </Link>
+                    </div>
+
+                    <!-- Official Contact -->
+                    <div class="col-span-12 lg:col-span-3 flex flex-col gap-gutter-sm">
+                        <span class="font-mono text-mono-sm text-gray uppercase tracking-wider mb-1">
+                            Kontak Resmi
+                        </span>
+                        <p class="font-mono text-mono-sm text-pure-white">
+                            WhatsApp: {{ siteSettings.whatsapp_number || '—' }}
+                        </p>
+                        <p class="font-body text-body-sm text-light-gray">
+                            Email: {{ siteSettings.submission_email || '—' }}
+                        </p>
+                        <p class="font-body text-body-sm text-gray">
+                            {{ siteSettings.studio_address || 'Indonesia' }}
+                        </p>
+                    </div>
                 </div>
-            </footer>
-        </main>
+
+                <div class="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-mono-sm text-gray">
+                    <span>
+                        © {{ new Date().getFullYear() }} {{ siteSettings.studio_name || 'Raffaw Studio' }}. Seluruh hak cipta dilindungi.
+                    </span>
+                    <Link
+                        href="/admin/login"
+                        class="inline-flex items-center gap-1 text-light-gray hover:text-pure-white transition-colors duration-state-change"
+                    >
+                        <span>Admin Workspace</span>
+                        <span class="material-symbols-outlined text-[15px] raffaw-icon-shift" aria-hidden="true">
+                            arrow_forward
+                        </span>
+                    </Link>
+                </div>
+            </div>
+        </footer>
     </div>
 </template>

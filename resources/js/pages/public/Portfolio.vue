@@ -64,10 +64,10 @@ const filteredPortfolios = computed(() => {
             <section class="px-5 pt-6 pb-5 border-b border-border bg-surface flex flex-col gap-4">
                 <div class="flex flex-col gap-1.5">
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                        Galeri Portofolio
+                       Galeri 
                     </span>
                     <h1 class="font-display text-display-md-mobile text-on-surface">
-                        Rekam Karya &amp; Studi Kasus.
+                        Portofolio.
                     </h1>
                     <p class="font-body text-body-sm text-secondary">
                         Karya terpublikasi lintas kategori percetakan, desain grafis, dan sistem web.
@@ -128,10 +128,13 @@ const filteredPortfolios = computed(() => {
                 <article
                     v-for="item in filteredPortfolios"
                     :key="item.id"
-                    class="bg-surface rounded-sm overflow-hidden flex flex-col"
+                    class="group raffaw-card-hover bg-surface rounded-sm overflow-hidden flex flex-col"
                     :class="item.is_featured ? 'border border-deep-black' : 'border border-border'"
                 >
-                    <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden flex items-center justify-center">
+                    <div
+                        class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
+                        @click="inspectedPortfolio = item"
+                    >
                         <img
                             v-if="item.cover_url"
                             :src="item.cover_url"
@@ -220,10 +223,10 @@ const filteredPortfolios = computed(() => {
                     <div class="grid grid-cols-12 gap-8 items-end">
                         <div class="col-span-8 flex flex-col gap-3">
                             <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                                Galeri Portofolio
+                                Galeri.
                             </span>
                             <h1 class="font-display text-display-lg text-on-surface text-balance">
-                                Rekam Karya &amp; Studi Kasus Studio.
+                                Portofolio.
                             </h1>
                             <p class="font-body text-body-md text-secondary max-w-2xl">
                                 Kurasi proyek terpilih pada bidang pengembangan sistem web, perancangan identitas visual, dan produksi cetak untuk bisnis serta institusi.
@@ -232,7 +235,7 @@ const filteredPortfolios = computed(() => {
 
                         <div class="col-span-4 flex flex-col gap-2">
                             <label for="desktop-portfolio-search" class="font-label text-label-sm text-muted uppercase">
-                                Cari Proyek
+                                Cari
                             </label>
                             <div class="relative">
                                 <span
@@ -295,11 +298,14 @@ const filteredPortfolios = computed(() => {
                         <article
                             v-for="item in filteredPortfolios"
                             :key="item.id"
-                            class="bg-surface rounded-sm overflow-hidden flex flex-col justify-between"
+                            class="group raffaw-card-hover bg-surface rounded-sm overflow-hidden flex flex-col justify-between"
                             :class="item.is_featured ? 'border border-deep-black' : 'border border-border'"
                         >
                             <div>
-                                <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden flex items-center justify-center">
+                                <div
+                                    class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
+                                    @click="inspectedPortfolio = item"
+                                >
                                     <img
                                         v-if="item.cover_url"
                                         :src="item.cover_url"
@@ -315,6 +321,13 @@ const filteredPortfolios = computed(() => {
                                         </span>
                                         <span class="font-mono text-label-sm uppercase">{{ item.category }}</span>
                                     </div>
+
+                                    <span
+                                        class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
+                                    >
+                                        <span>Pratinjau</span>
+                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span>
+                                    </span>
                                 </div>
 
                                 <div class="p-6 flex flex-col gap-3">
@@ -355,8 +368,8 @@ const filteredPortfolios = computed(() => {
                                     class="inline-flex items-center gap-1 font-label text-label-md text-on-surface hover:underline"
                                     @click="inspectedPortfolio = item"
                                 >
-                                    <span>Lihat Ringkasan</span>
-                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                    <span>Lihat</span>
+                                    <span class="material-symbols-outlined text-[16px] raffaw-icon-shift-diagonal" aria-hidden="true">
                                         arrow_outward
                                     </span>
                                 </button>
@@ -382,81 +395,83 @@ const filteredPortfolios = computed(() => {
 
                     <Link
                         href="/ajukan"
-                        class="inline-flex items-center gap-2 bg-pure-white text-pure-black rounded-sm px-6 py-3.5 font-label text-label-lg hover:bg-light-gray transition-colors duration-state-change shrink-0"
+                        class="group inline-flex items-center gap-2 bg-pure-white text-pure-black rounded-sm px-6 py-3.5 font-label text-label-lg hover:bg-light-gray transition-colors duration-state-change shrink-0"
                     >
                         <span>Ajukan Layanan</span>
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                        <span class="material-symbols-outlined text-[18px] raffaw-icon-shift" aria-hidden="true">arrow_forward</span>
                     </Link>
                 </div>
             </section>
         </div>
 
-        <!-- Case Study Detail Modal -->
-        <div
-            v-if="inspectedPortfolio"
-            class="fixed inset-0 z-50 bg-pure-black/60 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            :aria-label="inspectedPortfolio.title"
-            @click.self="inspectedPortfolio = null"
-        >
-            <div class="bg-surface border-2 border-deep-black rounded-sm max-w-2xl w-full overflow-hidden flex flex-col">
-                <div class="px-6 py-4 border-b border-border bg-surface-container flex items-center justify-between gap-4">
-                    <span class="font-mono text-mono-sm text-muted uppercase">
-                        {{ inspectedPortfolio.category }}
-                        <template v-if="inspectedPortfolio.project_year">
-                            • {{ inspectedPortfolio.project_year }}
-                        </template>
-                    </span>
-                    <button
-                        type="button"
-                        class="font-label text-label-sm text-on-surface hover:underline"
-                        @click="inspectedPortfolio = null"
-                    >
-                        Tutup
-                    </button>
-                </div>
-
-                <div v-if="inspectedPortfolio.cover_url" class="aspect-[16/9] border-b border-border bg-surface-container overflow-hidden">
-                    <img
-                        :src="inspectedPortfolio.cover_url"
-                        :alt="inspectedPortfolio.title"
-                        class="w-full h-full object-cover grayscale"
-                    >
-                </div>
-
-                <div class="p-6 flex flex-col gap-4">
-                    <div class="flex flex-col gap-1">
-                        <span v-if="inspectedPortfolio.client_type" class="font-label text-label-sm text-muted uppercase">
-                            Segmen Klien: {{ inspectedPortfolio.client_type }}
+        <!-- Case Study Detail Modal with Transition -->
+        <Transition name="raffaw-modal">
+            <div
+                v-if="inspectedPortfolio"
+                class="fixed inset-0 z-50 bg-pure-black/60 flex items-center justify-center p-4"
+                role="dialog"
+                aria-modal="true"
+                :aria-label="inspectedPortfolio.title"
+                @click.self="inspectedPortfolio = null"
+            >
+                <div class="raffaw-modal-dialog bg-surface border-2 border-deep-black rounded-sm max-w-2xl w-full overflow-hidden flex flex-col">
+                    <div class="px-6 py-4 border-b border-border bg-surface-container flex items-center justify-between gap-4">
+                        <span class="font-mono text-mono-sm text-muted uppercase">
+                            {{ inspectedPortfolio.category }}
+                            <template v-if="inspectedPortfolio.project_year">
+                                • {{ inspectedPortfolio.project_year }}
+                            </template>
                         </span>
-                        <h3 class="font-headline text-headline-sm text-on-surface">
-                            {{ inspectedPortfolio.title }}
-                        </h3>
-                    </div>
-
-                    <p class="font-body text-body-md text-secondary">
-                        {{ inspectedPortfolio.description || 'Studi kasus pengerjaan proyek terpadu oleh Raffaw Studio.' }}
-                    </p>
-
-                    <div class="pt-4 border-t border-border flex flex-wrap items-center justify-end gap-3">
                         <button
                             type="button"
-                            class="px-4 py-2 border border-border bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container"
+                            class="font-label text-label-sm text-on-surface hover:underline"
                             @click="inspectedPortfolio = null"
                         >
                             Tutup
                         </button>
-                        <Link
-                            href="/ajukan"
-                            class="inline-flex items-center gap-1.5 px-5 py-2 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-secondary"
+                    </div>
+
+                    <div v-if="inspectedPortfolio.cover_url" class="aspect-[16/9] border-b border-border bg-surface-container overflow-hidden">
+                        <img
+                            :src="inspectedPortfolio.cover_url"
+                            :alt="inspectedPortfolio.title"
+                            class="w-full h-full object-cover"
                         >
-                            <span>Ajukan Proyek Serupa</span>
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-                        </Link>
+                    </div>
+
+                    <div class="p-6 flex flex-col gap-4">
+                        <div class="flex flex-col gap-1">
+                            <span v-if="inspectedPortfolio.client_type" class="font-label text-label-sm text-muted uppercase">
+                                Segmen Klien: {{ inspectedPortfolio.client_type }}
+                            </span>
+                            <h3 class="font-headline text-headline-sm text-on-surface">
+                                {{ inspectedPortfolio.title }}
+                            </h3>
+                        </div>
+
+                        <p class="font-body text-body-md text-secondary">
+                            {{ inspectedPortfolio.description || 'Studi kasus pengerjaan proyek terpadu oleh Raffaw Studio.' }}
+                        </p>
+
+                        <div class="pt-4 border-t border-border flex flex-wrap items-center justify-end gap-3">
+                            <button
+                                type="button"
+                                class="px-4 py-2 border border-border bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container"
+                                @click="inspectedPortfolio = null"
+                            >
+                                Tutup
+                            </button>
+                            <Link
+                                href="/ajukan"
+                                class="group inline-flex items-center gap-1.5 px-5 py-2 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-secondary"
+                            >
+                                <span>Tertarik</span>
+                                <span class="material-symbols-outlined text-[16px] raffaw-icon-shift" aria-hidden="true">arrow_forward</span>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </Transition>
     </component>
 </template>

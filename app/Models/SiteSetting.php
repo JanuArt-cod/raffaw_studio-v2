@@ -57,6 +57,36 @@ class SiteSetting extends Model
                 'value' => 'Indonesia (Alamat Resmi Belum Dikonfirmasi — Placeholder)',
                 'is_placeholder' => true,
             ],
+            'google_maps_embed_url' => [
+                'group' => 'contact',
+                'label' => 'URL Embed Google Maps',
+                'value' => '',
+                'is_placeholder' => false,
+            ],
+            'tiktok_url' => [
+                'group' => 'social',
+                'label' => 'URL Profil TikTok',
+                'value' => '',
+                'is_placeholder' => false,
+            ],
+            'instagram_url' => [
+                'group' => 'social',
+                'label' => 'URL Profil Instagram',
+                'value' => '',
+                'is_placeholder' => false,
+            ],
+            'youtube_url' => [
+                'group' => 'social',
+                'label' => 'URL Channel YouTube',
+                'value' => '',
+                'is_placeholder' => false,
+            ],
+            'linkedin_url' => [
+                'group' => 'social',
+                'label' => 'URL Profil LinkedIn',
+                'value' => '',
+                'is_placeholder' => false,
+            ],
             'client_file_instructions' => [
                 'group' => 'operations',
                 'label' => 'Instruksi Pengiriman Berkas Klien (Halaman Ajukan Layanan)',
@@ -69,11 +99,35 @@ class SiteSetting extends Model
                 'value' => 'https://lynk.id/raffawstudio',
                 'is_placeholder' => false,
             ],
+            'running_text_enabled' => [
+                'group' => 'showcase',
+                'label' => 'Aktifkan Running Text Beranda',
+                'value' => '1',
+                'is_placeholder' => false,
+            ],
+            'running_text_items' => [
+                'group' => 'showcase',
+                'label' => 'Teks Running Text (Pisahkan dengan |)',
+                'value' => 'Percetakan Profesional | Desain Grafis | Pengelolaan Sistem | Pengembangan Website & Aplikasi',
+                'is_placeholder' => false,
+            ],
+            'tiktok_videos_json' => [
+                'group' => 'showcase',
+                'label' => 'Daftar Video TikTok (JSON)',
+                'value' => '[]',
+                'is_placeholder' => false,
+            ],
+            'google_reviews_json' => [
+                'group' => 'showcase',
+                'label' => 'Daftar Ulasan Google (JSON)',
+                'value' => '[]',
+                'is_placeholder' => false,
+            ],
         ];
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public static function allAsMap(): array
     {
@@ -86,6 +140,11 @@ class SiteSetting extends Model
         foreach ($stored as $key => $value) {
             $map[$key] = (string) ($value ?? '');
         }
+
+        $map['running_text_enabled'] = filter_var(
+            $map['running_text_enabled'] ?? true,
+            FILTER_VALIDATE_BOOLEAN
+        );
 
         return $map;
     }

@@ -27,34 +27,48 @@ class PublicInquiryController extends Controller
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
             ->with([
                 'category',
-                'formFields' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
+                'primaryPricing',
+                'formFields' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('id'),
+                'formFields.options',
             ])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn (Service $service): array => [
-                'id' => $service->id,
-                'code' => $service->code,
-                'name' => $service->name,
-                'slug' => $service->slug,
-                'category_name' => $service->category?->name ?? 'Layanan',
-                'summary' => (string) (data_get($service, 'summary') ?? data_get($service, 'short_description') ?? data_get($service, 'description') ?? ''),
-                'formatted_price' => $service->formatted_price,
-                'form_fields' => $service->formFields
-                    ->map(fn (ServiceFormField $field): array => [
-                        'id' => $field->id,
-                        'field_key' => $field->field_key,
-                        'label' => $field->label,
-                        'field_type' => $field->field_type,
-                        'placeholder' => $field->placeholder ?? '',
-                        'help_text' => $field->help_text ?? '',
-                        'options' => is_array($field->options) ? $field->options : [],
-                        'is_required' => (bool) $field->is_required,
-                        'sort_order' => (int) $field->sort_order,
-                    ])
-                    ->values()
-                    ->all(),
-            ])
+            ->map(function (Service $service): array {
+                return [
+                    'id' => $service->id,
+                    'code' => $service->code,
+                    'name' => $service->name,
+                    'slug' => $service->slug,
+                    'category_name' => $service->category?->name ?? 'Layanan',
+                    'summary' => (string) (data_get($service, 'summary') ?? data_get($service, 'short_description') ?? data_get($service, 'description') ?? ''),
+                    'formatted_price' => $service->formattedPrice(),
+                    'show_drive_link_field' => (bool) $service->show_drive_link_field,
+                    'form_fields' => $service->formFields
+                        ->map(function (ServiceFormField $field): array {
+                            $optionLabels = $field->options
+                                ->pluck('label')
+                                ->map(fn ($label): string => trim((string) $label))
+                                ->filter(fn (string $label): bool => $label !== '')
+                                ->values()
+                                ->all();
+
+                            return [
+                                'id' => $field->id,
+                                'field_key' => "field_{$field->id}",
+                                'label' => $field->label,
+                                'field_type' => $field->field_type,
+                                'placeholder' => $field->placeholder ?? '',
+                                'help_text' => $field->help_text ?? '',
+                                'options' => $optionLabels,
+                                'is_required' => (bool) $field->is_required,
+                                'sort_order' => (int) $field->sort_order,
+                            ];
+                        })
+                        ->values()
+                        ->all(),
+                ];
+            })
             ->values()
             ->all();
 
@@ -129,7 +143,10 @@ class PublicInquiryController extends Controller
 
         /** @var Service $service */
         $service = Service::query()
-            ->with(['formFields' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')])
+            ->with([
+                'formFields' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->orderBy('id'),
+                'formFields.options',
+            ])
             ->findOrFail((int) $validated['service_id']);
 
         $rawAnswers = is_array($validated['answers'] ?? null) ? $validated['answers'] : [];
@@ -137,6 +154,7 @@ class PublicInquiryController extends Controller
 
         $normalizedWa = Customer::normalizeWhatsapp($validated['whatsapp']);
         $normalizedEmail = Customer::normalizeEmail($validated['email'] ?? null);
+        $createdCustomer = null;
 
         $inquiry = DB::transaction(function () use (
             $request,
@@ -144,18 +162,42 @@ class PublicInquiryController extends Controller
             $validated,
             $normalizedWa,
             $normalizedEmail,
-            $preparedAnswers
+            $preparedAnswers,
+            &$createdCustomer
         ): Inquiry {
             $candidates = Customer::findDuplicateCandidates($normalizedWa, $normalizedEmail);
-            $matchStatus = $candidates->isNotEmpty()
-                ? Inquiry::MATCH_NEEDS_REVIEW
-                : Inquiry::MATCH_UNLINKED;
+            $customerId = null;
+
+            if ($candidates->isNotEmpty()) {
+                $matchStatus = Inquiry::MATCH_NEEDS_REVIEW;
+                $historyNote = 'Pengajuan layanan diterima melalui formulir website publik (ditemukan kandidat profil pelanggan serupa, menunggu tinjauan Admin).';
+            } else {
+                $createdCustomer = Customer::create([
+                    'customer_code' => Customer::generateNextCode(),
+                    'customer_type' => $validated['customer_type'],
+                    'name' => trim($validated['name']),
+                    'organization_name' => isset($validated['organization_name']) && trim((string) $validated['organization_name']) !== ''
+                        ? trim((string) $validated['organization_name'])
+                        : null,
+                    'whatsapp' => trim($validated['whatsapp']),
+                    'whatsapp_normalized' => $normalizedWa,
+                    'email' => $normalizedEmail,
+                    'address' => isset($validated['address']) && trim((string) $validated['address']) !== ''
+                        ? trim((string) $validated['address'])
+                        : null,
+                    'status' => 'active',
+                ]);
+
+                $customerId = $createdCustomer->id;
+                $matchStatus = Inquiry::MATCH_LINKED;
+                $historyNote = "Pengajuan layanan diterima melalui formulir website publik dan otomatis terdaftar sebagai pelanggan baru ({$createdCustomer->customer_code}).";
+            }
 
             $referenceNumber = Inquiry::generateNextReferenceNumber();
 
             $inquiry = Inquiry::create([
                 'reference_number' => $referenceNumber,
-                'customer_id' => null,
+                'customer_id' => $customerId,
                 'customer_match_status' => $matchStatus,
                 'service_id' => $service->id,
                 'service_name_snapshot' => $service->name,
@@ -196,7 +238,7 @@ class PublicInquiryController extends Controller
                 'inquiry_id' => $inquiry->id,
                 'old_status' => null,
                 'new_status' => Inquiry::STATUS_BARU,
-                'note' => 'Pengajuan layanan diterima melalui formulir website publik.',
+                'note' => $historyNote,
                 'changed_by' => null,
                 'changed_at' => now(),
             ]);
@@ -209,6 +251,7 @@ class PublicInquiryController extends Controller
             ->with('status', "Pengajuan layanan berhasil dikirim dengan nomor referensi {$inquiry->reference_number}.")
             ->with('submitted_inquiry', [
                 'reference_number' => $inquiry->reference_number,
+                'customer_code' => $createdCustomer?->customer_code,
                 'service_name' => $service->name,
                 'service_code' => $service->code,
                 'submitted_name' => $inquiry->submitted_name,
@@ -232,15 +275,18 @@ class PublicInquiryController extends Controller
         foreach ($service->formFields as $field) {
             $rawValue = $rawAnswers[$field->id]
                 ?? $rawAnswers[(string) $field->id]
-                ?? $rawAnswers[$field->field_key]
+                ?? $rawAnswers["field_{$field->id}"]
                 ?? null;
 
             $errorKey = "answers.{$field->id}";
-            $allowedOptions = is_array($field->options)
-                ? array_values(array_filter(array_map('strval', $field->options), fn (string $v): bool => trim($v) !== ''))
-                : [];
+            $allowedOptions = $field->options
+                ->pluck('label')
+                ->map(fn ($label): string => trim((string) $label))
+                ->filter(fn (string $label): bool => $label !== '')
+                ->values()
+                ->all();
 
-            if ($field->field_type === 'multiple_choice') {
+            if ($field->field_type === ServiceFormField::TYPE_MULTIPLE_CHOICE) {
                 $selected = is_array($rawValue)
                     ? array_values(array_filter(array_map('strval', $rawValue), fn (string $v): bool => trim($v) !== ''))
                     : [];
@@ -271,18 +317,18 @@ class PublicInquiryController extends Controller
                 }
 
                 if ($scalar !== '') {
-                    if ($field->field_type === 'number' && ! is_numeric($scalar)) {
+                    if ($field->field_type === ServiceFormField::TYPE_NUMBER && ! is_numeric($scalar)) {
                         $errors[$errorKey] = "Pertanyaan \"{$field->label}\" harus berupa angka.";
                         continue;
                     }
 
-                    if ($field->field_type === 'date' && strtotime($scalar) === false) {
+                    if ($field->field_type === ServiceFormField::TYPE_DATE && strtotime($scalar) === false) {
                         $errors[$errorKey] = "Pertanyaan \"{$field->label}\" harus berupa tanggal yang valid.";
                         continue;
                     }
 
                     if (
-                        $field->field_type === 'single_choice' &&
+                        in_array($field->field_type, [ServiceFormField::TYPE_SINGLE_CHOICE, ServiceFormField::TYPE_DROPDOWN], true) &&
                         count($allowedOptions) > 0 &&
                         ! in_array($scalar, $allowedOptions, true)
                     ) {

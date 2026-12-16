@@ -277,7 +277,7 @@ const whatsappLink = (phone) => {
                 @submit.prevent="submitUpdateCustomer"
             >
                 <div class="border-b border-border pb-3">
-                    <h2 class="font-title text-title-lg text-on-surface">Perbarui Identitas &amp; Kontak Pelanggan</h2>
+                    <h2 class="font-title text-title-lg text-on-surface">Perbarui</h2>
                     <p class="font-body text-body-sm text-secondary">
                         Perubahan kontak akan memperbarui normalisasi nomor WhatsApp secara otomatis.
                     </p>
@@ -304,7 +304,7 @@ const whatsappLink = (phone) => {
 
                     <div class="flex flex-col gap-1">
                         <label for="edit-customer-name" class="font-label text-label-sm text-on-surface">
-                            Nama PIC / Pelanggan *
+                            Nama Pelanggan *
                         </label>
                         <input
                             id="edit-customer-name"
@@ -352,7 +352,7 @@ const whatsappLink = (phone) => {
 
                     <div class="flex flex-col gap-1">
                         <label for="edit-customer-email" class="font-label text-label-sm text-on-surface">
-                            Email Resmi (Opsional)
+                            Email (Opsional)
                         </label>
                         <input
                             id="edit-customer-email"
@@ -382,7 +382,7 @@ const whatsappLink = (phone) => {
 
                 <div class="flex flex-col gap-1">
                     <label for="edit-customer-address" class="font-label text-label-sm text-on-surface">
-                        Domisili / Alamat Lengkap (Opsional)
+                        Alamat Lengkap (Opsional)
                     </label>
                     <input
                         id="edit-customer-address"
@@ -394,7 +394,7 @@ const whatsappLink = (phone) => {
 
                 <div class="flex flex-col gap-1">
                     <label for="edit-customer-notes" class="font-label text-label-sm text-on-surface">
-                        Catatan Internal Studio (Opsional)
+                        Catatan (Opsional)
                     </label>
                     <textarea
                         id="edit-customer-notes"
@@ -439,7 +439,7 @@ const whatsappLink = (phone) => {
                 <div class="px-5 py-3.5 border-b border-border bg-surface-container flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">inbox</span>
-                        <h2 class="font-title text-title-md text-on-surface">Riwayat Permintaan Layanan</h2>
+                        <h2 class="font-title text-title-md text-on-surface">Riwayat Layanan</h2>
                     </div>
                     <span class="font-mono text-mono-sm text-muted tabular-nums">
                         {{ customer.inquiries?.length || 0 }} Permintaan
@@ -498,7 +498,7 @@ const whatsappLink = (phone) => {
 
                 <section class="bg-surface border border-border rounded-sm overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-border bg-surface-container flex items-center justify-between">
-                        <h2 class="font-title text-title-md text-on-surface">Riwayat Pesanan &amp; Perpanjangan</h2>
+                        <h2 class="font-title text-title-md text-on-surface">Riwayat Pesanan</h2>
                         <span class="font-mono text-mono-sm text-muted tabular-nums">
                             {{ customer.orders?.length || 0 }} Catatan
                         </span>

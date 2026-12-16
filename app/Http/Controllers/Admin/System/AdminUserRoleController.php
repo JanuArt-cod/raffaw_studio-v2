@@ -151,6 +151,12 @@ class AdminUserRoleController extends Controller
 
     public function updateUser(Request $request, User $user): RedirectResponse
     {
+        if ($user->is_super_admin && ! $request->user()->isSuperAdmin()) {
+            throw ValidationException::withMessages([
+                'role_id' => 'Hanya Super Admin yang dapat memperbarui akun Super Admin.',
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],

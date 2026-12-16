@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inquiry;
 use App\Models\InquiryStatusHistory;
+use App\Models\Order;
+use App\Models\Quotation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use App\Models\Quotation;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -95,10 +95,11 @@ class AdminInquiryController extends Controller
         ]);
     }
 
-    public function show(Inquiry $inquiry): Response
+    public function show(Request $request, Inquiry $inquiry): Response
     {
         $inquiry->load([
-            'service:id,code,name,slug,pricing_mode,base_price,price_label',
+            'service:id,code,name,slug,pricing_mode',
+            'service.primaryPricing',
             'customer',
             'answers',
             'statusHistories.actor:id,name',
@@ -120,25 +121,57 @@ class AdminInquiryController extends Controller
             ])
             ->values()
             ->all();
-        $quotations = [];
-            if (Schema::hasTable('quotations')) {
-                $quotations = Quotation::query()
-                    ->where('inquiry_id', $inquiry->id)
-                    ->orderByDesc('revision_number')
-                    ->orderByDesc('id')
-                    ->get()
-                    ->map(fn (Quotation $quotation): array => [
-                        'id' => $quotation->id,
-                        'quotation_number' => $quotation->quotation_number,
-                        'revision_number' => $quotation->revision_number,
-                        'status' => $quotation->status,
-                        'status_label' => $quotation->status_label,
-                        'formatted_total' => Quotation::formatCurrency($quotation->total),
-                        'valid_until' => $quotation->valid_until?->toDateString(),
-                    ])
-                    ->values()
-                    ->all();
-            }
+
+        $user = $request->user();
+        $canViewQuotations = $user !== null && method_exists($user, 'hasPermission')
+            ? $user->hasPermission('quotations', 'view')
+            : false;
+        $canCreateQuotation = $user !== null && method_exists($user, 'hasPermission')
+            ? $user->hasPermission('quotations', 'create')
+            : false;
+        $canViewOrders = $user !== null && method_exists($user, 'hasPermission')
+            ? $user->hasPermission('orders', 'view')
+            : false;
+        $canCreateOrder = $user !== null && method_exists($user, 'hasPermission')
+            ? $user->hasPermission('orders', 'create')
+            : false;
+
+        $quotations = $canViewQuotations
+            ? Quotation::query()
+                ->where('inquiry_id', $inquiry->id)
+                ->orderByDesc('revision_number')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Quotation $quotation): array => [
+                    'id' => $quotation->id,
+                    'quotation_number' => $quotation->quotation_number,
+                    'revision_number' => (int) $quotation->revision_number,
+                    'status' => $quotation->status,
+                    'status_label' => $quotation->status_label,
+                    'formatted_total' => Quotation::formatCurrency($quotation->total),
+                    'valid_until' => $quotation->valid_until?->format('d M Y'),
+                ])
+                ->values()
+                ->all()
+            : [];
+
+        $orders = $canViewOrders
+            ? Order::query()
+                ->where('inquiry_id', $inquiry->id)
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Order $order): array => [
+                    'id' => $order->id,
+                    'order_number' => $order->order_number,
+                    'status' => $order->status,
+                    'status_label' => $order->status_label,
+                    'payment_status' => $order->payment_status,
+                    'payment_status_label' => $order->payment_status_label,
+                    'total_formatted' => Order::formatCurrency($order->total_amount),
+                ])
+                ->values()
+                ->all()
+            : [];
 
         return Inertia::render('admin/Inquiries/Show', [
             'inquiry' => [
@@ -151,7 +184,7 @@ class AdminInquiryController extends Controller
                 'service_id' => $inquiry->service_id,
                 'service_name_snapshot' => $inquiry->service_name_snapshot,
                 'service_code' => $inquiry->service?->code ?? '',
-                'service_formatted_price' => $inquiry->service?->formatted_price ?? '',
+                'service_formatted_price' => $inquiry->service?->formattedPrice() ?? '',
                 'submitted_customer_type' => $inquiry->submitted_customer_type,
                 'submitted_customer_type_label' => Customer::typeLabel($inquiry->submitted_customer_type),
                 'submitted_name' => $inquiry->submitted_name,
@@ -179,7 +212,7 @@ class AdminInquiryController extends Controller
                     'id' => $answer->id,
                     'label' => $answer->field_label_snapshot,
                     'field_type' => $answer->field_type_snapshot,
-                    'value' => $answer->answer_value ?? '—',
+                    'value' => $answer->formatted_answer,
                 ])->values()->all(),
                 'status_histories' => $inquiry->statusHistories->map(fn (InquiryStatusHistory $history): array => [
                     'id' => $history->id,
@@ -195,6 +228,12 @@ class AdminInquiryController extends Controller
             'candidateCustomers' => $candidateCustomers,
             'statusOptions' => Inquiry::statusLabels(),
             'customerTypes' => Customer::typeLabels(),
+            'quotations' => $quotations,
+            'canViewQuotations' => $canViewQuotations,
+            'canCreateQuotation' => $canCreateQuotation,
+            'orders' => $orders,
+            'canViewOrders' => $canViewOrders,
+            'canCreateOrder' => $canCreateOrder,
         ]);
     }
 

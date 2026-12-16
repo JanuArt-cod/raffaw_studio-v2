@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { useViewportLayout } from '../../composables/useViewportLayout';
 import { useAdminPwa } from '../../composables/useAdminPwa';
+import { usePageMotion } from '../../composables/usePageMotion';
 import AdminMobileLogin from '../../components/admin/auth/AdminMobileLogin.vue';
 
 const { isMobileLayout } = useViewportLayout(1024);
@@ -10,6 +11,9 @@ useAdminPwa();
 
 const page = usePage();
 const showPassword = ref(false);
+
+const loginContainerRef = ref(null);
+usePageMotion(loginContainerRef);
 
 const flashError = computed(() => page.props.flash?.error ?? null);
 const flashStatus = computed(() => page.props.flash?.status ?? null);
@@ -34,7 +38,7 @@ const submit = () => {
     <AdminMobileLogin v-if="isMobileLayout" />
 
     <!-- ADMIN DESKTOP LOGIN -->
-    <div v-else class="h-full overflow-y-auto flex flex-col justify-between bg-surface-container text-on-surface p-8">
+    <div v-else ref="loginContainerRef" class="h-full overflow-y-auto flex flex-col justify-between bg-surface-container text-on-surface p-8">
         <header class="max-w-7xl w-full mx-auto flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 bg-primary text-on-primary flex items-center justify-center font-display text-title-md">

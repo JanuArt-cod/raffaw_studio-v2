@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { useViewportLayout } from '../../composables/useViewportLayout';
 import PublicDesktopLayout from '../../layouts/public/PublicDesktopLayout.vue';
@@ -28,9 +28,7 @@ const { isMobileLayout } = useViewportLayout(1024);
 const page = usePage();
 
 const siteSettings = computed(() => page.props.siteSettings ?? {});
-const receiptInquiry = computed(
-    () => props.submittedInquiry ?? page.props.flash?.submitted_inquiry ?? null
-);
+const copiedReference = ref(false);
 
 const initialService = computed(() => {
     if (props.selectedServiceSlug) {
@@ -81,6 +79,14 @@ const requiresOrganization = computed(
     () => Boolean(selectedCustomerTypeMeta.value?.requires_organization)
 );
 
+const showDriveField = computed(() => {
+    if (!selectedService.value) {
+        return true;
+    }
+
+    return selectedService.value.show_drive_link_field !== false;
+});
+
 watch(
     () => form.service_id,
     (nextServiceId) => {
@@ -88,6 +94,26 @@ watch(
         form.answers = buildInitialAnswers(nextService);
     }
 );
+
+const normalizeFieldOptions = (options) => {
+    if (!Array.isArray(options)) {
+        return [];
+    }
+
+    return options
+        .map((opt) => {
+            if (typeof opt === 'string') {
+                return { label: opt, value: opt };
+            }
+            if (opt && typeof opt === 'object') {
+                const label = String(opt.label ?? opt.value ?? '').trim();
+                const value = String(opt.value ?? opt.label ?? '').trim();
+                return label !== '' ? { label, value } : null;
+            }
+            return null;
+        })
+        .filter(Boolean);
+};
 
 const toggleMultipleChoice = (fieldId, optionValue) => {
     const current = Array.isArray(form.answers[fieldId]) ? [...form.answers[fieldId]] : [];
@@ -119,482 +145,580 @@ const submitInquiry = () => {
 };
 
 const whatsappConfirmationUrl = computed(() => {
-    const rawWa = String(siteSettings.value.whatsapp || '').replace(/\D+/g, '');
-    if (!rawWa || !receiptInquiry.value) {
+    const rawWa = String(
+        siteSettings.value.whatsapp_number || siteSettings.value.whatsapp || ''
+    ).replace(/\D+/g, '');
+
+    if (!rawWa || !props.submittedInquiry) {
         return null;
     }
 
     const normalized = rawWa.startsWith('0') ? `62${rawWa.slice(1)}` : rawWa;
     const text = encodeURIComponent(
-        `Halo Raffaw Studio, saya baru mengajukan layanan ${receiptInquiry.value.service_name} dengan nomor referensi ${receiptInquiry.value.reference_number}.`
+        `Halo Raffaw Studio, saya baru mengajukan layanan ${props.submittedInquiry.service_name} dengan nomor referensi ${props.submittedInquiry.reference_number}.`
     );
 
     return `https://wa.me/${normalized}?text=${text}`;
 });
+
+const copyReferenceNumber = async (reference) => {
+    if (!reference || typeof navigator === 'undefined' || !navigator.clipboard) {
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(String(reference));
+        copiedReference.value = true;
+        window.setTimeout(() => {
+            copiedReference.value = false;
+        }, 2500);
+    } catch {
+        // Ignore clipboard restriction
+    }
+};
 </script>
 
 <template>
     <Head title="Ajukan Layanan — Raffaw Studio" />
 
     <component :is="isMobileLayout ? PublicMobileLayout : PublicDesktopLayout">
-        <div class="max-w-7xl mx-auto px-5 lg:px-8 py-8 lg:py-14 flex flex-col gap-8">
-            <!-- Header -->
-            <div class="border-b border-border pb-6 flex flex-col gap-2">
-                <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                    Formulir Pengajuan Layanan
-                </span>
-                <h1 class="font-display text-display-md-mobile lg:text-display-lg text-on-surface text-balance">
-                    Ajukan Kebutuhan Proyek Anda.
-                </h1>
-                <p class="font-body text-body-md text-secondary max-w-2xl">
-                    Pilih satu layanan, lengkapi identitas pemohon dan spesifikasi singkat, lalu kirim pengajuan tanpa perlu membuat akun.
-                </p>
-            </div>
-
-            <!-- Submission Receipt Banner -->
+        <div class="max-w-7xl mx-auto px-5 lg:px-8 py-8 lg:py-16 flex flex-col gap-8">
+            <!-- 1. HEADER -->
             <section
-                v-if="receiptInquiry"
-                role="status"
-                aria-live="polite"
-                class="border-2 border-deep-black bg-surface-container rounded-sm p-6 flex flex-col gap-4"
+                data-motion-section
+                class="border-b border-border pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4"
             >
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">
-                            task_alt
-                        </span>
-                        <h2 class="font-headline text-headline-sm text-on-surface">
-                            Pengajuan Layanan Berhasil Diterima
-                        </h2>
-                    </div>
-
-                    <span class="px-3 py-1 bg-surface-inverse text-on-surface-inverse rounded-xs font-mono text-mono-sm">
-                        {{ receiptInquiry.reference_number }}
+                <div class="flex flex-col gap-2 max-w-2xl">
+                    <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
+                        Formulir Pengajuan • Tanpa Login
                     </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-body text-body-sm">
-                    <div>
-                        <span class="font-label text-label-sm text-muted uppercase block">Nomor Referensi</span>
-                        <span class="font-mono text-mono-sm text-on-surface font-semibold">
-                            {{ receiptInquiry.reference_number }}
-                        </span>
-                    </div>
-                    <div>
-                        <span class="font-label text-label-sm text-muted uppercase block">Layanan Diajukan</span>
-                        <span class="text-on-surface font-medium">
-                            {{ receiptInquiry.service_code }} — {{ receiptInquiry.service_name }}
-                        </span>
-                    </div>
-                    <div>
-                        <span class="font-label text-label-sm text-muted uppercase block">Pemohon / WhatsApp</span>
-                        <span class="text-on-surface">
-                            {{ receiptInquiry.submitted_name }} ({{ receiptInquiry.submitted_whatsapp }})
-                        </span>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <p class="font-body text-body-sm text-secondary">
-                        Simpan nomor referensi Anda. Tim Raffaw Studio akan meninjau pengajuan dan menghubungi nomor WhatsApp Anda.
+                    <h1 class="font-display text-display-md-mobile lg:text-display-lg text-on-surface text-balance">
+                        Ajukan Kebutuhan Layanan Anda.
+                    </h1>
+                    <p class="font-body text-body-md text-secondary">
+                        Satu pengajuan berlaku untuk satu layanan agar estimasi biaya, alur kerja, dan penawaran resmi disusun secara akurat.
                     </p>
+                </div>
 
+                <Link
+                    href="/layanan"
+                    class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface underline shrink-0"
+                >
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span>Kembali ke Katalog Layanan</span>
+                </Link>
+            </section>
+
+            <!-- 2. BUKTI KONFIRMASI PENGIRIMAN (JIKA BARU SUBMIT) -->
+            <section
+                v-if="submittedInquiry"
+                data-motion-section
+                aria-label="Konfirmasi Pengajuan Berhasil"
+                class="bg-surface-inverse text-on-surface-inverse border border-deep-black rounded-sm p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+            >
+                <div class="flex flex-col gap-2.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 font-mono text-mono-sm text-light-gray uppercase tracking-widest">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                        <span>Pengajuan Berhasil Diterima</span>
+                    </div>
+                    <h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-pure-white">
+                        Nomor Referensi:
+                        <span class="font-mono underline">{{ submittedInquiry.reference_number }}</span>
+                    </h2>
+                    <p class="font-body text-body-sm lg:text-body-md text-light-gray">
+                        Permintaan untuk layanan <strong class="text-pure-white">{{ submittedInquiry.service_name }}</strong> atas nama <strong class="text-pure-white">{{ submittedInquiry.submitted_name }}</strong> telah masuk ke antrean peninjauan tim {{ siteSettings.studio_name || 'Raffaw Studio' }}. Simpan nomor referensi ini untuk komunikasi lanjutan.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
                     <a
                         v-if="whatsappConfirmationUrl"
                         :href="whatsappConfirmationUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="min-h-[44px] inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-4 py-2 font-label text-label-md hover:bg-secondary"
+                        class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-pure-white text-pure-black rounded-sm px-5 py-2.5 font-label text-label-md hover:bg-light-gray"
                     >
                         <span>Konfirmasi via WhatsApp</span>
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
                     </a>
+                    <button
+                        type="button"
+                        class="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-light-gray text-pure-white rounded-sm px-4 py-2 font-label text-label-sm hover:bg-dark-gray"
+                        @click="copyReferenceNumber(submittedInquiry.reference_number)"
+                    >
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                        <span>{{ copiedReference ? 'Nomor Referensi Tersalin' : 'Salin Nomor Referensi' }}</span>
+                    </button>
                 </div>
             </section>
 
-            <!-- Main Form & Summary Grid -->
+            <!-- 3. FORMULIR PENGAJUAN & RINGKASAN LAYANAN -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Kolom Form -->
                 <form
+                    data-motion-section
                     class="lg:col-span-8 flex flex-col gap-6"
                     @submit.prevent="submitInquiry"
                 >
-                    <!-- Step 1: Service Selection -->
-                    <section class="bg-surface border border-border rounded-sm p-5 lg:p-6 flex flex-col gap-4">
-                        <div class="flex items-center justify-between border-b border-border pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-mono-sm text-on-surface font-semibold">01</span>
-                                <h2 class="font-title text-title-lg text-on-surface">
-                                    Pilih Satu Layanan
+                    <!-- Langkah 01: Pilih Satu Layanan -->
+                    <div
+                        data-motion-stagger
+                        class="bg-surface border border-border rounded-sm p-5 lg:p-7 flex flex-col gap-4 transition-colors duration-200 hover:border-deep-black"
+                    >
+                        <div class="border-b border-border pb-3 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-mono-sm text-muted uppercase">Langkah 01</span>
+                                <h2 class="font-title text-title-lg text-on-surface mt-0.5">
+                                    Pilih Layanan yang Diajukan
                                 </h2>
                             </div>
-                            <span class="font-mono text-label-sm text-muted uppercase">Wajib</span>
+                            <span class="font-mono text-mono-sm text-muted">1 Layanan / Form</span>
                         </div>
 
                         <div class="flex flex-col gap-1.5">
-                            <label for="inquiry-service" class="font-label text-label-sm text-muted uppercase">
-                                Layanan yang Diajukan
+                            <label for="service_id" class="font-label text-label-md text-on-surface">
+                                Layanan Utama <span class="text-on-surface">*</span>
                             </label>
                             <select
-                                id="inquiry-service"
+                                id="service_id"
                                 v-model="form.service_id"
                                 required
-                                class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-md text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                             >
                                 <option
                                     v-for="srv in services"
                                     :key="srv.id"
                                     :value="srv.id"
                                 >
-                                    [{{ srv.code }}] {{ srv.name }} — {{ srv.category_name }}
+                                    [{{ srv.category_name }}] {{ srv.name }} — {{ srv.formatted_price }}
                                 </option>
                             </select>
-                            <p v-if="form.errors.service_id" class="font-body text-body-sm text-on-surface font-medium">
+                            <p v-if="form.errors.service_id" class="font-body text-body-sm text-on-surface font-semibold">
                                 {{ form.errors.service_id }}
                             </p>
                         </div>
-                    </section>
+                    </div>
 
-                    <!-- Step 2: Customer Identity -->
-                    <section class="bg-surface border border-border rounded-sm p-5 lg:p-6 flex flex-col gap-4">
-                        <div class="flex items-center justify-between border-b border-border pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-mono-sm text-on-surface font-semibold">02</span>
-                                <h2 class="font-title text-title-lg text-on-surface">
-                                    Identitas Pemohon / Penanggung Jawab
-                                </h2>
+                    <!-- Langkah 02: Identitas Pemohon -->
+                    <div
+                        data-motion-stagger
+                        class="bg-surface border border-border rounded-sm p-5 lg:p-7 flex flex-col gap-5 transition-colors duration-200 hover:border-deep-black"
+                    >
+                        <div class="border-b border-border pb-3">
+                            <span class="font-mono text-mono-sm text-muted uppercase">Langkah 02</span>
+                            <h2 class="font-title text-title-lg text-on-surface mt-0.5">
+                                Identitas Pemohon / PIC
+                            </h2>
+                        </div>
+
+                        <!-- Jenis Pelanggan -->
+                        <div class="flex flex-col gap-2">
+                            <span class="font-label text-label-md text-on-surface">
+                                Jenis Pelanggan <span class="text-on-surface">*</span>
+                            </span>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <label
+                                    v-for="ctype in customerTypes"
+                                    :key="ctype.value"
+                                    :class="[
+                                        'min-h-[44px] px-3.5 py-2.5 border rounded-sm flex items-center gap-2 cursor-pointer font-label text-label-md transition-colors duration-150',
+                                        form.customer_type === ctype.value
+                                            ? 'border-deep-black bg-surface-inverse text-on-surface-inverse'
+                                            : 'border-border bg-surface text-on-surface hover:border-deep-black',
+                                    ]"
+                                >
+                                    <input
+                                        v-model="form.customer_type"
+                                        type="radio"
+                                        :value="ctype.value"
+                                        class="sr-only"
+                                    >
+                                    <span>{{ ctype.label }}</span>
+                                </label>
                             </div>
-                            <span class="font-mono text-label-sm text-muted uppercase">Kontak Utama</span>
+                            <p v-if="form.errors.customer_type" class="font-body text-body-sm text-on-surface font-semibold">
+                                {{ form.errors.customer_type }}
+                            </p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Nama / PIC -->
                             <div class="flex flex-col gap-1.5">
-                                <label for="inquiry-customer-type" class="font-label text-label-sm text-muted uppercase">
-                                    Jenis Pelanggan *
-                                </label>
-                                <select
-                                    id="inquiry-customer-type"
-                                    v-model="form.customer_type"
-                                    required
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-                                    <option
-                                        v-for="ctype in customerTypes"
-                                        :key="ctype.value"
-                                        :value="ctype.value"
-                                    >
-                                        {{ ctype.label }}
-                                    </option>
-                                </select>
-                                <p v-if="form.errors.customer_type" class="font-body text-body-sm text-on-surface font-medium">
-                                    {{ form.errors.customer_type }}
-                                </p>
-                            </div>
-
-                            <div class="flex flex-col gap-1.5">
-                                <label for="inquiry-name" class="font-label text-label-sm text-muted uppercase">
-                                    Nama Lengkap / Nama PIC *
+                                <label for="name" class="font-label text-label-md text-on-surface">
+                                    Nama Lengkap / PIC <span class="text-on-surface">*</span>
                                 </label>
                                 <input
-                                    id="inquiry-name"
+                                    id="name"
                                     v-model="form.name"
                                     type="text"
                                     required
                                     placeholder="Contoh: Budi Santoso"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                    class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                                 >
-                                <p v-if="form.errors.name" class="font-body text-body-sm text-on-surface font-medium">
+                                <p v-if="form.errors.name" class="font-body text-body-sm text-on-surface font-semibold">
                                     {{ form.errors.name }}
                                 </p>
                             </div>
 
-                            <div
-                                v-if="requiresOrganization || form.customer_type === 'umkm'"
-                                class="md:col-span-2 flex flex-col gap-1.5"
-                            >
-                                <label for="inquiry-org" class="font-label text-label-sm text-muted uppercase">
-                                    Nama Instansi / Sekolah / Perusahaan {{ requiresOrganization ? '*' : '(Opsional)' }}
-                                </label>
-                                <input
-                                    id="inquiry-org"
-                                    v-model="form.organization_name"
-                                    type="text"
-                                    :required="requiresOrganization"
-                                    placeholder="Contoh: SMA Negeri 1 Bogor / PT Maju Bersama"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-                                <p v-if="form.errors.organization_name" class="font-body text-body-sm text-on-surface font-medium">
-                                    {{ form.errors.organization_name }}
-                                </p>
-                            </div>
-
+                            <!-- WhatsApp -->
                             <div class="flex flex-col gap-1.5">
-                                <label for="inquiry-whatsapp" class="font-label text-label-sm text-muted uppercase">
-                                    Nomor WhatsApp Aktif *
+                                <label for="whatsapp" class="font-label text-label-md text-on-surface">
+                                    Nomor WhatsApp Aktif <span class="text-on-surface">*</span>
                                 </label>
                                 <input
-                                    id="inquiry-whatsapp"
+                                    id="whatsapp"
                                     v-model="form.whatsapp"
                                     type="tel"
                                     required
-                                    placeholder="081234567890"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                    placeholder="Contoh: 081234567890"
+                                    class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                                 >
-                                <p v-if="form.errors.whatsapp" class="font-body text-body-sm text-on-surface font-medium">
+                                <p v-if="form.errors.whatsapp" class="font-body text-body-sm text-on-surface font-semibold">
                                     {{ form.errors.whatsapp }}
                                 </p>
                             </div>
+                        </div>
 
+                        <!-- Nama Instansi (Muncul & Wajib jika Sekolah / Perusahaan / Organisasi) -->
+                        <div v-if="requiresOrganization" class="flex flex-col gap-1.5">
+                            <label for="organization_name" class="font-label text-label-md text-on-surface">
+                                Nama Sekolah / Perusahaan / Organisasi <span class="text-on-surface">*</span>
+                            </label>
+                            <input
+                                id="organization_name"
+                                v-model="form.organization_name"
+                                type="text"
+                                :required="requiresOrganization"
+                                placeholder="Tuliskan nama resmi instansi atau badan usaha"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            >
+                            <p
+                                v-if="form.errors.organization_name"
+                                class="font-body text-body-sm text-on-surface font-semibold"
+                            >
+                                {{ form.errors.organization_name }}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Email Opsional -->
                             <div class="flex flex-col gap-1.5">
-                                <label for="inquiry-email" class="font-label text-label-sm text-muted uppercase">
-                                    Alamat Email (Opsional)
+                                <label for="email" class="font-label text-label-md text-on-surface">
+                                    Email (Opsional)
                                 </label>
                                 <input
-                                    id="inquiry-email"
+                                    id="email"
                                     v-model="form.email"
                                     type="email"
-                                    placeholder="nama@instansi.id"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                    placeholder="nama@domain.com"
+                                    class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                                 >
-                                <p v-if="form.errors.email" class="font-body text-body-sm text-on-surface font-medium">
+                                <p v-if="form.errors.email" class="font-body text-body-sm text-on-surface font-semibold">
                                     {{ form.errors.email }}
                                 </p>
                             </div>
 
-                            <div class="md:col-span-2 flex flex-col gap-1.5">
-                                <label for="inquiry-address" class="font-label text-label-sm text-muted uppercase">
-                                    Alamat / Kota Domisili (Opsional)
+                            <!-- Alamat Opsional -->
+                            <div class="flex flex-col gap-1.5">
+                                <label for="address" class="font-label text-label-md text-on-surface">
+                                    Kota / Alamat Pengiriman (Opsional)
                                 </label>
                                 <input
-                                    id="inquiry-address"
+                                    id="address"
                                     v-model="form.address"
                                     type="text"
-                                    placeholder="Contoh: Kota Bogor, Jawa Barat"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                    placeholder="Alamat singkat atau kota domisili"
+                                    class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                                 >
+                                <p v-if="form.errors.address" class="font-body text-body-sm text-on-surface font-semibold">
+                                    {{ form.errors.address }}
+                                </p>
                             </div>
                         </div>
-                    </section>
+                    </div>
 
-                    <!-- Step 3: Dynamic Service Questions -->
-                    <section
-                        v-if="selectedService && selectedService.form_fields && selectedService.form_fields.length > 0"
-                        class="bg-surface border border-border rounded-sm p-5 lg:p-6 flex flex-col gap-4"
+                    <!-- Langkah 03: Pertanyaan Spesifikasi Dinamis per Layanan -->
+                    <div
+                        v-if="selectedService && selectedService.form_fields?.length > 0"
+                        data-motion-stagger
+                        class="bg-surface border border-border rounded-sm p-5 lg:p-7 flex flex-col gap-5 transition-colors duration-200 hover:border-deep-black"
                     >
-                        <div class="flex items-center justify-between border-b border-border pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-mono-sm text-on-surface font-semibold">03</span>
-                                <h2 class="font-title text-title-lg text-on-surface">
-                                    Detail Kebutuhan {{ selectedService.name }}
-                                </h2>
-                            </div>
-                            <span class="font-mono text-label-sm text-muted uppercase">Spesifikasi</span>
+                        <div class="border-b border-border pb-3">
+                            <span class="font-mono text-mono-sm text-muted uppercase">Langkah 03</span>
+                            <h2 class="font-title text-title-lg text-on-surface mt-0.5">
+                                Spesifikasi Teknis — {{ selectedService.name }}
+                            </h2>
                         </div>
 
-                        <div class="flex flex-col gap-4">
+                        <div
+                            v-for="field in selectedService.form_fields"
+                            :key="field.id"
+                            class="flex flex-col gap-1.5"
+                        >
+                            <label
+                                :for="`field_${field.id}`"
+                                class="font-label text-label-md text-on-surface"
+                            >
+                                {{ field.label }}
+                                <span v-if="field.is_required" class="text-on-surface">*</span>
+                            </label>
+
+                            <!-- Short Text -->
+                            <input
+                                v-if="field.field_type === 'short_text'"
+                                :id="`field_${field.id}`"
+                                v-model="form.answers[field.id]"
+                                type="text"
+                                :required="field.is_required"
+                                :placeholder="field.placeholder || ''"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            >
+
+                            <!-- Long Text -->
+                            <textarea
+                                v-else-if="field.field_type === 'long_text'"
+                                :id="`field_${field.id}`"
+                                v-model="form.answers[field.id]"
+                                rows="3"
+                                :required="field.is_required"
+                                :placeholder="field.placeholder || ''"
+                                class="w-full px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            />
+
+                            <!-- Number -->
+                            <input
+                                v-else-if="field.field_type === 'number'"
+                                :id="`field_${field.id}`"
+                                v-model="form.answers[field.id]"
+                                type="number"
+                                :required="field.is_required"
+                                :placeholder="field.placeholder || ''"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            >
+
+                            <!-- Date -->
+                            <input
+                                v-else-if="field.field_type === 'date'"
+                                :id="`field_${field.id}`"
+                                v-model="form.answers[field.id]"
+                                type="date"
+                                :required="field.is_required"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            >
+
+                            <!-- Dropdown -->
+                            <select
+                                v-else-if="field.field_type === 'dropdown'"
+                                :id="`field_${field.id}`"
+                                v-model="form.answers[field.id]"
+                                :required="field.is_required"
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            >
+                                <option value="">
+                                    {{ field.placeholder || 'Pilih salah satu opsi' }}
+                                </option>
+                                <option
+                                    v-for="opt in normalizeFieldOptions(field.options)"
+                                    :key="opt.value"
+                                    :value="opt.value"
+                                >
+                                    {{ opt.label }}
+                                </option>
+                            </select>
+
+                            <!-- Single Choice -->
                             <div
-                                v-for="field in selectedService.form_fields"
-                                :key="field.id"
-                                class="flex flex-col gap-1.5"
+                                v-else-if="field.field_type === 'single_choice'"
+                                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                             >
                                 <label
-                                    :for="`dynamic-field-${field.id}`"
-                                    class="font-label text-label-sm text-on-surface uppercase"
+                                    v-for="opt in normalizeFieldOptions(field.options)"
+                                    :key="opt.value"
+                                    :class="[
+                                        'min-h-[42px] px-3.5 py-2.5 border rounded-sm flex items-center gap-2.5 cursor-pointer font-body text-body-sm transition-colors duration-150',
+                                        form.answers[field.id] === opt.value
+                                            ? 'border-deep-black bg-surface-container text-on-surface font-semibold'
+                                            : 'border-border bg-surface text-secondary hover:border-deep-black',
+                                    ]"
                                 >
-                                    {{ field.label }} <span v-if="field.is_required">*</span>
+                                    <input
+                                        v-model="form.answers[field.id]"
+                                        type="radio"
+                                        :name="`field_${field.id}`"
+                                        :value="opt.value"
+                                        class="accent-black"
+                                    >
+                                    <span>{{ opt.label }}</span>
                                 </label>
-
-                                <p v-if="field.help_text" class="font-body text-body-sm text-muted">
-                                    {{ field.help_text }}
-                                </p>
-
-                                <!-- Short Text -->
-                                <input
-                                    v-if="field.field_type === 'short_text'"
-                                    :id="`dynamic-field-${field.id}`"
-                                    v-model="form.answers[field.id]"
-                                    type="text"
-                                    :required="field.is_required"
-                                    :placeholder="field.placeholder || ''"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-
-                                <!-- Long Text -->
-                                <textarea
-                                    v-else-if="field.field_type === 'long_text'"
-                                    :id="`dynamic-field-${field.id}`"
-                                    v-model="form.answers[field.id]"
-                                    rows="3"
-                                    :required="field.is_required"
-                                    :placeholder="field.placeholder || ''"
-                                    class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                />
-
-                                <!-- Number -->
-                                <input
-                                    v-else-if="field.field_type === 'number'"
-                                    :id="`dynamic-field-${field.id}`"
-                                    v-model="form.answers[field.id]"
-                                    type="number"
-                                    :required="field.is_required"
-                                    :placeholder="field.placeholder || ''"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-
-                                <!-- Date -->
-                                <input
-                                    v-else-if="field.field_type === 'date'"
-                                    :id="`dynamic-field-${field.id}`"
-                                    v-model="form.answers[field.id]"
-                                    type="date"
-                                    :required="field.is_required"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-
-                                <!-- Single Choice -->
-                                <select
-                                    v-else-if="field.field_type === 'single_choice'"
-                                    :id="`dynamic-field-${field.id}`"
-                                    v-model="form.answers[field.id]"
-                                    :required="field.is_required"
-                                    class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                                >
-                                    <option value="">— Pilih salah satu opsi —</option>
-                                    <option
-                                        v-for="opt in field.options"
-                                        :key="opt"
-                                        :value="opt"
-                                    >
-                                        {{ opt }}
-                                    </option>
-                                </select>
-
-                                <!-- Multiple Choice -->
-                                <div
-                                    v-else-if="field.field_type === 'multiple_choice'"
-                                    class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"
-                                >
-                                    <label
-                                        v-for="opt in field.options"
-                                        :key="opt"
-                                        class="min-h-[44px] border border-border bg-surface-container rounded-sm px-3 py-2.5 flex items-center gap-2.5 cursor-pointer"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            :checked="(form.answers[field.id] || []).includes(opt)"
-                                            class="rounded-xs border-border text-primary focus:ring-primary"
-                                            @change="toggleMultipleChoice(field.id, opt)"
-                                        >
-                                        <span class="font-body text-body-sm text-on-surface">{{ opt }}</span>
-                                    </label>
-                                </div>
-
-                                <p
-                                    v-if="form.errors[`answers.${field.id}`]"
-                                    class="font-body text-body-sm text-on-surface font-medium"
-                                >
-                                    {{ form.errors[`answers.${field.id}`] }}
-                                </p>
                             </div>
-                        </div>
-                    </section>
 
-                    <!-- Step 4: Additional Notes & Google Drive Link -->
-                    <section class="bg-surface border border-border rounded-sm p-5 lg:p-6 flex flex-col gap-4">
-                        <div class="flex items-center justify-between border-b border-border pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-mono-sm text-on-surface font-semibold">
-                                    {{ selectedService?.form_fields?.length ? '04' : '03' }}
-                                </span>
-                                <h2 class="font-title text-title-lg text-on-surface">
-                                    Catatan Tambahan &amp; Tautan Berkas Referensi
-                                </h2>
+                            <!-- Multiple Choice -->
+                            <div
+                                v-else-if="field.field_type === 'multiple_choice'"
+                                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                            >
+                                <label
+                                    v-for="opt in normalizeFieldOptions(field.options)"
+                                    :key="opt.value"
+                                    :class="[
+                                        'min-h-[42px] px-3.5 py-2.5 border rounded-sm flex items-center gap-2.5 cursor-pointer font-body text-body-sm transition-colors duration-150',
+                                        Array.isArray(form.answers[field.id]) && form.answers[field.id].includes(opt.value)
+                                            ? 'border-deep-black bg-surface-container text-on-surface font-semibold'
+                                            : 'border-border bg-surface text-secondary hover:border-deep-black',
+                                    ]"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        :checked="Array.isArray(form.answers[field.id]) && form.answers[field.id].includes(opt.value)"
+                                        class="accent-black"
+                                        @change="toggleMultipleChoice(field.id, opt.value)"
+                                    >
+                                    <span>{{ opt.label }}</span>
+                                </label>
                             </div>
-                            <span class="font-mono text-label-sm text-muted uppercase">Opsional</span>
+
+                            <p v-if="field.help_text" class="font-body text-body-sm text-muted">
+                                {{ field.help_text }}
+                            </p>
+                            <p
+                                v-if="form.errors[`answers.${field.id}`]"
+                                class="font-body text-body-sm text-on-surface font-semibold"
+                            >
+                                {{ form.errors[`answers.${field.id}`] }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Langkah Terakhir: Tautan Google Drive & Catatan Tambahan -->
+                    <div
+                        data-motion-stagger
+                        class="bg-surface border border-border rounded-sm p-5 lg:p-7 flex flex-col gap-5 transition-colors duration-200 hover:border-deep-black"
+                    >
+                        <div class="border-b border-border pb-3">
+                            <span class="font-mono text-mono-sm text-muted uppercase">
+                                {{ selectedService?.form_fields?.length > 0 ? 'Langkah 04' : 'Langkah 03' }}
+                            </span>
+                            <h2 class="font-title text-title-lg text-on-surface mt-0.5">
+                                Berkas Pendukung &amp; Catatan Tambahan
+                            </h2>
                         </div>
 
-                        <div class="flex flex-col gap-1.5">
-                            <label for="inquiry-message" class="font-label text-label-sm text-muted uppercase">
-                                Catatan / Deskripsi Tambahan
-                            </label>
-                            <textarea
-                                id="inquiry-message"
-                                v-model="form.message"
-                                rows="3"
-                                placeholder="Tuliskan catatan khusus, target waktu selesai, atau pertanyaan tambahan..."
-                                class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
-                            />
-                        </div>
-
-                        <div class="flex flex-col gap-1.5">
-                            <label for="inquiry-drive-url" class="font-label text-label-sm text-muted uppercase">
-                                Tautan Google Drive / Folder Referensi (Opsional)
+                        <div v-if="showDriveField" class="flex flex-col gap-1.5">
+                            <label for="drive_url" class="font-label text-label-md text-on-surface">
+                                Tautan Folder / Berkas Google Drive (Opsional)
                             </label>
                             <input
-                                id="inquiry-drive-url"
+                                id="drive_url"
                                 v-model="form.drive_url"
                                 type="url"
-                                placeholder="https://drive.google.com/drive/folders/..."
-                                class="min-h-[44px] bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                placeholder="https://drive.google.com/..."
+                                class="w-full min-h-[44px] px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
                             >
                             <p class="font-body text-body-sm text-muted">
-                                Berkas brief, logo, atau aset referensi dibagikan melalui tautan Google Drive (pastikan akses link aktif) atau dikirim langsung saat diskusi WhatsApp.
+                                Demi keamanan, berkas tidak diunggah langsung ke server. Pastikan akses tautan Google Drive diatur ke <em>Anyone with the link</em> atau kirim lampiran melalui email resmi studio.
                             </p>
-                            <p v-if="form.errors.drive_url" class="font-body text-body-sm text-on-surface font-medium">
+                            <p v-if="form.errors.drive_url" class="font-body text-body-sm text-on-surface font-semibold">
                                 {{ form.errors.drive_url }}
                             </p>
                         </div>
-                    </section>
 
-                    <div class="flex flex-wrap items-center justify-end gap-3">
-                        <Link
-                            href="/layanan"
-                            class="min-h-[48px] inline-flex items-center justify-center px-5 py-3 border border-border bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container"
-                        >
-                            Batal
-                        </Link>
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-on-primary rounded-sm px-6 py-3 font-label text-label-lg hover:bg-secondary disabled:opacity-50"
-                        >
-                            <span>{{ form.processing ? 'Mengirim Pengajuan...' : 'Kirim Pengajuan Layanan' }}</span>
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
-                        </button>
+                        <div class="flex flex-col gap-1.5">
+                            <label for="message" class="font-label text-label-md text-on-surface">
+                                Catatan Kebutuhan / Tenggat Waktu (Opsional)
+                            </label>
+                            <textarea
+                                id="message"
+                                v-model="form.message"
+                                rows="4"
+                                placeholder="Jelaskan ringkasan kebutuhan, target waktu selesai, atau detail tambahan lainnya..."
+                                class="w-full px-3.5 py-2.5 border border-border bg-surface text-on-surface rounded-sm font-body text-body-md focus:border-deep-black focus:outline-none"
+                            />
+                            <p v-if="form.errors.message" class="font-body text-body-sm text-on-surface font-semibold">
+                                {{ form.errors.message }}
+                            </p>
+                        </div>
+
+                        <div class="pt-2">
+                            <button
+                                type="submit"
+                                :disabled="form.processing"
+                                class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 bg-primary text-on-primary rounded-sm px-6 py-3.5 font-label text-label-lg transition-colors duration-200 hover:bg-secondary disabled:opacity-60"
+                            >
+                                <span>{{ form.processing ? 'Mengirim Pengajuan...' : 'Kirim Pengajuan Layanan' }}</span>
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
 
-                <!-- Right Summary Card -->
-                <aside class="lg:col-span-4 bg-surface-container border border-border rounded-sm p-6 flex flex-col gap-5 lg:sticky lg:top-24">
-                    <div class="flex flex-col gap-1 border-b border-border pb-4">
-                        <span class="font-mono text-mono-sm text-muted uppercase">
-                            Ringkasan Layanan Terpilih
-                        </span>
-                        <h2 class="font-title text-title-lg text-on-surface">
-                            {{ selectedService?.name ?? 'Pilih Layanan' }}
-                        </h2>
-                        <p v-if="selectedService" class="font-mono text-mono-sm text-muted">
-                            {{ selectedService.code }} • {{ selectedService.category_name }}
-                        </p>
+                <!-- Kolom Sticky Summary Sidebar -->
+                <aside
+                    data-motion-section
+                    aria-label="Ringkasan Layanan Terpilih"
+                    class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5"
+                >
+                    <div
+                        v-if="selectedService"
+                        class="bg-surface-container border border-deep-black rounded-sm p-6 flex flex-col gap-4"
+                    >
+                        <div class="flex items-center justify-between border-b border-border pb-3">
+                            <span class="font-mono text-mono-sm text-muted uppercase">
+                                Ringkasan Layanan
+                            </span>
+                            <span class="font-mono text-mono-sm text-on-surface">
+                                {{ selectedService.code }}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="font-label text-label-sm text-muted uppercase">
+                                {{ selectedService.category_name }}
+                            </span>
+                            <h2 class="font-title text-title-lg text-on-surface mt-1">
+                                {{ selectedService.name }}
+                            </h2>
+                            <p v-if="selectedService.summary" class="font-body text-body-sm text-secondary mt-2">
+                                {{ selectedService.summary }}
+                            </p>
+                        </div>
+
+                        <div class="border-t border-border pt-3">
+                            <span class="font-label text-label-sm text-muted uppercase block">
+                                Estimasi Biaya
+                            </span>
+                            <span class="font-headline text-headline-sm text-on-surface tabular-nums mt-0.5 block">
+                                {{ selectedService.formatted_price }}
+                            </span>
+                        </div>
+
+                        <div class="border-t border-border pt-3 flex items-center justify-between">
+                            <Link
+                                :href="`/layanan/${selectedService.slug}`"
+                                class="inline-flex items-center gap-1 font-label text-label-md text-on-surface underline"
+                            >
+                                <span>Detail Layanan</span>
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                            </Link>
+                        </div>
                     </div>
 
-                    <p v-if="selectedService?.summary" class="font-body text-body-sm text-secondary">
-                        {{ selectedService.summary }}
-                    </p>
-
-                    <div v-if="selectedService" class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-1">
-                        <span class="font-label text-label-sm text-muted uppercase">Estimasi Biaya</span>
-                        <span class="font-headline text-title-lg text-on-surface tabular-nums">
-                            {{ selectedService.formatted_price }}
-                        </span>
-                    </div>
-
-                    <div class="flex flex-col gap-2 font-body text-body-sm text-secondary border-t border-border pt-4">
-                        <span class="font-label text-label-sm text-on-surface uppercase">Alur Setelah Pengajuan:</span>
-                        <ol class="list-decimal list-inside flex flex-col gap-1.5">
-                            <li>Anda menerima nomor referensi pengajuan.</li>
-                            <li>Admin meninjau spesifikasi dan menghubungi Anda via WhatsApp.</li>
-                            <li>Surat penawaran resmi (PDF) diterbitkan bila diperlukan.</li>
-                            <li>Pesanan diproses sesuai tahapan kerja layanan.</li>
+                    <div class="bg-surface border border-border rounded-sm p-6 flex flex-col gap-3">
+                        <h3 class="font-title text-title-md text-on-surface">
+                            Alur Setelah Pengajuan
+                        </h3>
+                        <ol class="flex flex-col gap-2.5 font-body text-body-sm text-secondary">
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-mono-sm text-on-surface font-semibold">01.</span>
+                                <span>Sistem menerbitkan nomor referensi unik (<span class="font-mono">INQ-YYYYMM-XXXX</span>) tanpa perlu membuat akun.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-mono-sm text-on-surface font-semibold">02.</span>
+                                <span>Tim studio meninjau spesifikasi dan menghubungi nomor WhatsApp Anda.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-mono-sm text-on-surface font-semibold">03.</span>
+                                <span>Penawaran harga resmi diterbitkan sebelum proses produksi dimulai.</span>
+                            </li>
                         </ol>
                     </div>
                 </aside>

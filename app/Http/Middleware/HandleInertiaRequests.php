@@ -60,8 +60,14 @@ class HandleInertiaRequests extends Middleware
                     return SiteSetting::allAsMap();
                 } catch (Throwable) {
                     $fallback = [];
-                    foreach (SiteSetting::defaults() as $key => $definition) {$fallback[$key] =$definition['value'];
+                    foreach (SiteSetting::defaults() as $key => $definition) {
+                        $fallback[$key] = $definition['value'];
                     }
+
+                    $fallback['running_text_enabled'] = filter_var(
+                        $fallback['running_text_enabled'] ?? true,
+                        FILTER_VALIDATE_BOOLEAN
+                    );
 
                     return $fallback;
                 }

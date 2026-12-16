@@ -82,10 +82,10 @@ const pricingBadgeClass = (mode) => {
         <!-- PUBLIC MOBILE VIEW                                               -->
         <!-- ================================================================ -->
         <div v-if="isMobileLayout" class="flex flex-col">
-            <section class="px-5 pt-6 pb-5 border-b border-border bg-surface flex flex-col gap-4">
+            <section data-motion-section class="px-5 pt-6 pb-5 border-b border-border bg-surface flex flex-col gap-4">
                 <div class="flex flex-col gap-1.5">
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                        Katalog Layanan
+                        Katalog
                     </span>
                     <h1 class="font-display text-display-md-mobile text-on-surface">
                         Solusi Kreatif &amp; Digital Terpadu.
@@ -151,6 +151,7 @@ const pricingBadgeClass = (mode) => {
 
             <div
                 v-if="filteredCategories.length === 0"
+                data-motion-section
                 class="px-5 py-12 text-center flex flex-col items-center gap-2 bg-surface-container border-b border-border"
             >
                 <span class="font-title text-title-md text-on-surface">Layanan tidak ditemukan</span>
@@ -162,6 +163,7 @@ const pricingBadgeClass = (mode) => {
             <section
                 v-for="(category, idx) in filteredCategories"
                 :key="category.id"
+                data-motion-section
                 class="px-5 py-7 border-b border-border flex flex-col gap-4"
                 :class="idx % 2 === 0 ? 'bg-surface-container' : 'bg-surface'"
             >
@@ -181,7 +183,8 @@ const pricingBadgeClass = (mode) => {
                     <article
                         v-for="service in category.services"
                         :key="service.id"
-                        class="bg-surface border border-border rounded-sm p-4 flex flex-col gap-3"
+                        data-motion-stagger
+                        class="raffaw-stagger-item bg-surface border border-border rounded-sm p-4 flex flex-col gap-3 transition-colors duration-200 hover:border-deep-black"
                     >
                         <div class="flex items-start justify-between gap-2">
                             <div>
@@ -229,15 +232,15 @@ const pricingBadgeClass = (mode) => {
         <!-- PUBLIC DESKTOP VIEW                                              -->
         <!-- ================================================================ -->
         <div v-else class="flex flex-col">
-            <section class="border-b border-border bg-surface">
+            <section data-motion-section class="border-b border-border bg-surface">
                 <div class="max-w-7xl mx-auto px-8 py-14 flex flex-col gap-8">
                     <div class="grid grid-cols-12 gap-8 items-end">
                         <div class="col-span-8 flex flex-col gap-3">
                             <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                                Katalog Layanan Resmi
+                                Katalog Service
                             </span>
                             <h1 class="font-display text-display-lg text-on-surface text-balance">
-                                Layanan Cetak, Desain Grafis, &amp; Sistem Digital.
+                                Services.
                             </h1>
                             <p class="font-body text-body-md text-secondary max-w-2xl">
                                 Setiap pengajuan difokuskan pada satu layanan spesifik agar estimasi biaya, alur kerja, dan dokumen penawaran tersusun presisi.
@@ -308,6 +311,7 @@ const pricingBadgeClass = (mode) => {
 
             <div
                 v-if="filteredCategories.length === 0"
+                data-motion-section
                 class="max-w-7xl mx-auto w-full px-8 py-16"
             >
                 <div class="border border-dashed border-border bg-surface-container rounded-sm p-10 text-center flex flex-col items-center gap-2">
@@ -323,6 +327,7 @@ const pricingBadgeClass = (mode) => {
             <section
                 v-for="(category, idx) in filteredCategories"
                 :key="category.id"
+                data-motion-section
                 class="border-b border-border"
                 :class="idx % 2 === 0 ? 'bg-surface-container' : 'bg-surface'"
             >
@@ -345,7 +350,8 @@ const pricingBadgeClass = (mode) => {
                         <article
                             v-for="service in category.services"
                             :key="service.id"
-                            class="bg-surface border border-border rounded-sm p-6 flex flex-col justify-between gap-5"
+                            data-motion-stagger
+                            class="raffaw-stagger-item group bg-surface border border-border rounded-sm p-6 flex flex-col justify-between gap-5 transition-all duration-300 hover:border-deep-black hover:-translate-y-0.5"
                         >
                             <div class="flex flex-col gap-3">
                                 <div class="flex items-center justify-between gap-2">

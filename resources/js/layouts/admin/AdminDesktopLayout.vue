@@ -2,11 +2,15 @@
 import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useAdminPwa } from '../../composables/useAdminPwa';
+import { usePageMotion } from '../../composables/usePageMotion';
 
 const page = usePage();
 const currentUrl = computed(() => page.url.split('?')[0]);
 const searchQuery = ref('');
 const { canInstall, promptInstall, clearAdminPwaCache } = useAdminPwa();
+
+const mainContentRef = ref(null);
+usePageMotion(mainContentRef);
 
 const authUser = computed(() => page.props.auth?.user ?? null);
 const permissions = computed(() => page.props.auth?.permissions ?? []);
@@ -86,7 +90,7 @@ const navigationGroups = computed(() => {
                 { label: 'Pelanggan', icon: 'groups', href: '/admin/customers', implemented: true, permission: 'customers.view' },
                 { label: 'Penawaran', icon: 'request_quote', href: '/admin/quotations', implemented: true, permission: 'quotations.view' },
                 { label: 'Pesanan', icon: 'assignment', href: '/admin/orders', implemented: true, permission: 'orders.view' },
-                { label: 'Pembayaran', icon: 'payments', href: '/admin/orders?payment_status=belum_dibayar', implemented: true, permission: 'payments.view' },
+                { label: 'Pembayaran', icon: 'payments', href: '/admin/payments', implemented: true, permission: 'orders.view' },
             ],
         },
         {
@@ -285,6 +289,7 @@ const isActive = (item) => {
 
             <!-- HANYA AREA CONTENT YANG SCROLL (BLOCK FLOW AGAR TABEL TIDAK TERGENCET) -->
             <main
+                ref="mainContentRef"
                 scroll-region
                 class="admin-desktop-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-8 pt-7 pb-12 space-y-6"
             >

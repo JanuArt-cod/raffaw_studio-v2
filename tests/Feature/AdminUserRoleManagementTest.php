@@ -151,4 +151,39 @@ class AdminUserRoleManagementTest extends TestCase
         $deleteSystemRole = $this->actingAs($owner)->delete("/admin/roles/{$superAdminRole->id}");
         $deleteSystemRole->assertSessionHasErrors('role');
     }
+
+    public function test_super_admin_can_update_own_email_and_password_and_login_with_new_credentials(): void
+    {
+        $this->seed(RbacSeeder::class);
+        $owner = User::where('email', 'owner@raffawstudio.local')->firstOrFail();
+        $superAdminRole = Role::where('slug', 'super-admin')->firstOrFail();
+
+        $response = $this->actingAs($owner)->put("/admin/users/{$owner->id}", [
+            'name' => 'Owner Raffaw Studio',
+            'email' => 'admin@raffawstudio.id',
+            'password' => 'NewOwnerSecret#2026',
+            'password_confirmation' => 'NewOwnerSecret#2026',
+            'role_id' => $superAdminRole->id,
+            'status' => 'active',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', [
+            'id' => $owner->id,
+            'name' => 'Owner Raffaw Studio',
+            'email' => 'admin@raffawstudio.id',
+            'is_super_admin' => true,
+            'status' => 'active',
+        ]);
+
+        $this->post('/admin/logout');
+
+        $loginResponse = $this->post('/admin/login', [
+            'email' => 'admin@raffawstudio.id',
+            'password' => 'NewOwnerSecret#2026',
+        ]);
+
+        $loginResponse->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($owner->fresh());
+    }
 }

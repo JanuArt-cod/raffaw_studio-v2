@@ -76,6 +76,7 @@ class AdminInquiryManagementTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/Inquiries/Show', false)
                 ->where('inquiry.reference_number', $inquiry->reference_number)
+                ->where('inquiry.service_formatted_price', 'Mulai Dari Rp 8.500.000')
                 ->has('inquiry.answers', 1)
             );
 

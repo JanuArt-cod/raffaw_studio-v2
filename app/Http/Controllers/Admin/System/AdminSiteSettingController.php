@@ -3,11 +3,19 @@
 namespace App\Http\Controllers\Admin\System;
 
 use App\Http\Controllers\Controller;
+use App\Models\DigitalProduct;
+use App\Models\PortfolioItem;
+use App\Models\PortfolioMedia;
+use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\SiteSetting;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,11 +26,41 @@ class AdminSiteSettingController extends Controller
         return Inertia::render('admin/Settings', [
             'settings' => SiteSetting::allAsMap(),
             'settingItems' => SiteSetting::orderedItems(),
+            'publicContentStats' => $this->gatherPublicContentStats(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
+        $optionalUrls = [
+            'google_maps_embed_url',
+            'tiktok_url',
+            'instagram_url',
+            'youtube_url',
+            'linkedin_url',
+        ];
+
+        $normalizedInput = [];
+        foreach ($optionalUrls as $urlKey) {
+            if ($request->exists($urlKey)) {
+                $raw = trim((string) $request->input($urlKey, ''));
+                if ($urlKey === 'google_maps_embed_url' && preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $raw, $matches)) {
+                    $raw = trim($matches[1]);
+                }
+                $cleaned = preg_replace('/\s*\(placeholder\)\s*$/i', '', $raw) ?? $raw;
+                $normalizedInput[$urlKey] = $cleaned === '' ? null : $cleaned;
+            }
+        }
+
+        if ($request->exists('digital_products_store_url')) {
+            $rawStore = trim((string) $request->input('digital_products_store_url', ''));
+            $normalizedInput['digital_products_store_url'] = preg_replace('/\s*\(placeholder\)\s*$/i', '', $rawStore) ?? $rawStore;
+        }
+
+        if ($normalizedInput !== []) {
+            $request->merge($normalizedInput);
+        }
+
         $validated = $request->validate([
             'studio_name' => ['required', 'string', 'max:120'],
             'studio_tagline' => ['required', 'string', 'max:200'],
@@ -40,23 +78,44 @@ class AdminSiteSettingController extends Controller
                 },
             ],
             'studio_address' => ['nullable', 'string', 'max:255'],
+            'operational_hours' => ['nullable', 'string', 'max:120'],
+            'google_maps_embed_url' => ['nullable', 'url:http,https', 'max:1000'],
+            'tiktok_url' => ['nullable', 'url:http,https', 'max:255'],
+            'instagram_url' => ['nullable', 'url:http,https', 'max:255'],
+            'youtube_url' => ['nullable', 'url:http,https', 'max:255'],
+            'linkedin_url' => ['nullable', 'url:http,https', 'max:255'],
             'client_file_instructions' => ['required', 'string', 'max:1000'],
             'digital_products_store_url' => ['required', 'url:http,https', 'max:255'],
+            'running_text_enabled' => ['nullable', 'boolean'],
+            'running_text_items' => ['nullable', 'string', 'max:1000'],
+            'tiktok_videos_json' => ['nullable', 'string', 'max:10000'],
+            'google_reviews_json' => ['nullable', 'string', 'max:10000'],
         ], [
             'studio_name.required' => 'Nama studio wajib diisi.',
             'studio_tagline.required' => 'Tagline studio wajib diisi.',
             'whatsapp_number.required' => 'Nomor WhatsApp resmi studio wajib diisi.',
             'submission_email.required' => 'Email penerimaan materi wajib diisi.',
+            'google_maps_embed_url.url' => 'URL embed Google Maps harus berupa tautan HTTP/HTTPS yang valid.',
             'client_file_instructions.required' => 'Instruksi pengiriman berkas klien wajib diisi.',
             'digital_products_store_url.required' => 'Tautan toko produk digital wajib diisi.',
             'digital_products_store_url.url' => 'Tautan toko produk digital harus berupa URL HTTP/HTTPS yang valid.',
         ]);
 
         $defaults = SiteSetting::defaults();
+        $existing = SiteSetting::query()->pluck('value', 'key')->all();
 
-        DB::transaction(function () use ($validated, $defaults): void {
+        DB::transaction(function () use ($request, $validated, $defaults, $existing): void {
             foreach ($defaults as $key => $definition) {
-                $newValue = trim((string) ($validated[$key] ?? ''));
+                if ($key === 'running_text_enabled') {
+                    $newValue = $request->exists($key)
+                        ? ($request->boolean($key) ? '1' : '0')
+                        : (string) ($existing[$key] ?? $definition['value']);
+                } elseif ($request->exists($key)) {
+                    $newValue = trim((string) ($validated[$key] ?? ''));
+                } else {
+                    $newValue = (string) ($existing[$key] ?? $definition['value']);
+                }
+
                 $isPlaceholder = stripos($newValue, 'placeholder') !== false;
 
                 SiteSetting::updateOrCreate(
@@ -72,5 +131,165 @@ class AdminSiteSettingController extends Controller
         });
 
         return back()->with('status', 'Pengaturan identitas studio dan operasional berhasil disimpan.');
+    }
+
+    public function resetPublicContent(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'target' => ['required', 'string', Rule::in(['services', 'digital_products', 'portfolios', 'all'])],
+            'confirmation_text' => ['required', 'string', 'in:RESET'],
+        ], [
+            'target.required' => 'Target konten reset wajib dipilih.',
+            'target.in' => 'Target konten reset tidak valid.',
+            'confirmation_text.required' => 'Ketik RESET untuk mengonfirmasi penghapusan konten.',
+            'confirmation_text.in' => 'Teks konfirmasi harus berisi kata RESET dengan huruf kapital.',
+        ]);
+
+        $target = $validated['target'];
+        $summaryParts = [];
+
+        DB::transaction(function () use ($target, &$summaryParts): void {
+            if ($target === 'services' || $target === 'all') {
+                $serviceResult = $this->resetServicesContent();
+                $summaryParts[] = $serviceResult;
+            }
+
+            if ($target === 'digital_products' || $target === 'all') {
+                $productCount = $this->resetDigitalProductsContent();
+                $summaryParts[] = "{$productCount} produk digital dihapus";
+            }
+
+            if ($target === 'portfolios' || $target === 'all') {
+                $portfolioCount = $this->resetPortfoliosContent();
+                $summaryParts[] = "{$portfolioCount} item portofolio dihapus";
+            }
+        });
+
+        $labelMap = [
+            'services' => 'Layanan Publik',
+            'digital_products' => 'Produk Digital',
+            'portfolios' => 'Portofolio Karya',
+            'all' => 'Seluruh Konten Publik (Layanan, Produk Digital, & Portofolio)',
+        ];
+
+        $detail = implode('; ', array_filter($summaryParts));
+
+        return back()->with('status', "Reset {$labelMap[$target]} selesai ({$detail}).");
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function gatherPublicContentStats(): array
+    {
+        return [
+            'services_total' => Schema::hasTable('services') ? Service::query()->count() : 0,
+            'services_active' => Schema::hasTable('services') ? Service::query()->where('is_active', true)->count() : 0,
+            'digital_products_total' => Schema::hasTable('digital_products') ? DigitalProduct::query()->count() : 0,
+            'digital_products_published' => Schema::hasTable('digital_products') ? DigitalProduct::query()->where('is_published', true)->count() : 0,
+            'portfolios_total' => Schema::hasTable('portfolio_items') ? PortfolioItem::query()->count() : 0,
+            'portfolios_published' => Schema::hasTable('portfolio_items') ? PortfolioItem::query()->where('is_published', true)->count() : 0,
+        ];
+    }
+
+    private function resetServicesContent(): string
+    {
+        if (! Schema::hasTable('services')) {
+            return '0 layanan diproses';
+        }
+
+        $referencedIds = collect();
+
+        foreach (['inquiries', 'orders', 'quotation_items'] as $table) {
+            if (Schema::hasTable($table) && Schema::hasColumn($table, 'service_id')) {
+                $ids = DB::table($table)
+                    ->whereNotNull('service_id')
+                    ->pluck('service_id');
+                $referencedIds = $referencedIds->merge($ids);
+            }
+        }
+
+        $protectedIds = $referencedIds->map(fn ($id): int => (int) $id)->unique()->values()->all();
+
+        $deactivatedCount = 0;
+        if ($protectedIds !== []) {
+            $deactivatedCount = Service::query()
+                ->whereIn('id', $protectedIds)
+                ->where('is_active', true)
+                ->update(['is_active' => false]);
+        }
+
+        $deletableQuery = Service::query();
+        if ($protectedIds !== []) {
+            $deletableQuery->whereNotIn('id', $protectedIds);
+        }
+
+        $deletedCount = (clone $deletableQuery)->count();
+        $deletableQuery->delete();
+
+        if (Schema::hasTable('service_categories')) {
+            ServiceCategory::query()->doesntHave('services')->delete();
+        }
+
+        if ($deactivatedCount > 0) {
+            return "{$deletedCount} layanan dihapus & {$deactivatedCount} layanan bertransaksi dinonaktifkan dari publik";
+        }
+
+        return "{$deletedCount} layanan dihapus";
+    }
+
+    private function resetDigitalProductsContent(): int
+    {
+        if (! Schema::hasTable('digital_products')) {
+            return 0;
+        }
+
+        $products = DigitalProduct::query()->get(['id', 'thumbnail_path']);
+        $count = $products->count();
+
+        foreach ($products as $product) {
+            $this->deletePublicStorageFile($product->thumbnail_path);
+        }
+
+        DigitalProduct::query()->delete();
+
+        return $count;
+    }
+
+    private function resetPortfoliosContent(): int
+    {
+        if (! Schema::hasTable('portfolio_items')) {
+            return 0;
+        }
+
+        $count = PortfolioItem::query()->count();
+
+        if (Schema::hasTable('portfolio_media')) {
+            $mediaList = PortfolioMedia::query()->get(['id', 'storage_path']);
+            foreach ($mediaList as $media) {
+                $this->deletePublicStorageFile($media->storage_path);
+            }
+        }
+
+        PortfolioItem::query()->delete();
+
+        return $count;
+    }
+
+    private function deletePublicStorageFile(?string $path): void
+    {
+        $clean = trim((string) $path);
+        if (
+            $clean === '' ||
+            str_starts_with($clean, 'http://') ||
+            str_starts_with($clean, 'https://') ||
+            str_starts_with($clean, '/')
+        ) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($clean)) {
+            Storage::disk('public')->delete($clean);
+        }
     }
 }

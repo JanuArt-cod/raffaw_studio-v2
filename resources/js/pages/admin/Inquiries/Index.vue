@@ -285,7 +285,7 @@ const whatsappLink = (phone) => {
                             Tertaut ke {{ selectedInquiry.customer.display_title }}.
                         </template>
                         <template v-else-if="selectedInquiry.customer_match_status === 'needs_review'">
-                            Terdeteksi kandidat pelanggan dengan kontak serupa. Buka detail untuk konfirmasi manual.
+                            Terdeteksi kandidat pelanggan dengan kontak serupa. Buka detail untuk konfirmasi.
                         </template>
                         <template v-else>
                             Belum terhubung ke profil pelanggan master.
@@ -361,7 +361,7 @@ const whatsappLink = (phone) => {
                 <div>
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">Manajemen Permintaan</span>
                     <h1 class="font-headline text-headline-lg text-on-surface mt-0.5">
-                        Daftar &amp; Tinjauan Permintaan Masuk
+                        Tinjauan Permintaan Masuk
                     </h1>
                 </div>
 

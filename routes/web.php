@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\System\AdminSiteSettingController;
 use App\Http\Controllers\Admin\System\AdminUserRoleController;
 use App\Http\Controllers\PublicSite\PublicInquiryController;
 use App\Http\Controllers\PublicSite\PublicPageController;
+use App\Http\Controllers\PublicSite\PublicStatusCheckController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -35,6 +36,10 @@ Route::get('/ajukan', [PublicInquiryController::class, 'create'])->name('public.
 Route::post('/ajukan', [PublicInquiryController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('public.inquiries.store');
+
+Route::get('/cek-status', [PublicStatusCheckController::class, 'index'])
+    ->middleware('throttle:30,1')
+    ->name('public.status-check');
 
 /*
 |--------------------------------------------------------------------------
@@ -89,6 +94,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/settings', [AdminSiteSettingController::class, 'update'])
             ->middleware('permission:settings,update')
             ->name('settings.update');
+
+        Route::post('/settings/reset-public-content', [AdminSiteSettingController::class, 'resetPublicContent'])
+            ->middleware('permission:settings,update')
+            ->name('settings.reset-public-content');
 
         Route::get('/services', [AdminServiceController::class, 'index'])
             ->middleware('permission:services,view')
@@ -289,5 +298,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/orders/{order}/payments', [AdminOrderPaymentController::class, 'store'])
             ->middleware('permission:orders,update')
             ->name('orders.payments.store');
+
+        Route::get('/payments', [AdminOrderPaymentController::class, 'index'])
+            ->middleware('permission:orders,view')
+            ->name('payments.index');
     });
 });

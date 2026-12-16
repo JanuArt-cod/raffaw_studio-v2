@@ -193,7 +193,7 @@ const whatsappLink = (phone) => {
         <!-- Page Title, Create Trigger & Search -->
         <section class="flex flex-col gap-3">
             <div class="flex items-center justify-between">
-                <h1 class="font-headline text-headline-lg-mobile text-on-surface">Direktori Pelanggan</h1>
+                <h1 class="font-headline text-headline-lg-mobile text-on-surface">Direktori</h1>
                 <button
                     type="button"
                     class="px-2.5 py-1 bg-primary text-on-primary rounded-sm font-label text-label-sm"
@@ -210,7 +210,7 @@ const whatsappLink = (phone) => {
                 @submit.prevent="submitCreateCustomer"
             >
                 <div class="flex items-center justify-between border-b border-border pb-2">
-                    <h2 class="font-title text-title-md text-on-surface">Tambah Pelanggan Baru</h2>
+                    <h2 class="font-title text-title-md text-on-surface">Pelanggan Baru</h2>
                     <span class="font-mono text-label-sm text-muted">Manual</span>
                 </div>
 
@@ -231,7 +231,7 @@ const whatsappLink = (phone) => {
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label for="m-customer-name" class="font-label text-label-sm text-on-surface">Nama PIC / Pelanggan *</label>
+                    <label for="m-customer-name" class="font-label text-label-sm text-on-surface">Nama Pelanggan *</label>
                     <input
                         id="m-customer-name"
                         v-model="createForm.name"
@@ -428,7 +428,7 @@ const whatsappLink = (phone) => {
                         :href="`/admin/customers/${selectedCustomer.id}`"
                         class="bg-primary text-on-primary rounded-sm py-2 px-3 font-label text-label-sm text-center"
                     >
-                        Detail &amp; Edit Profil
+                        Detail Profil
                     </Link>
                     <a
                         v-if="whatsappLink(selectedCustomer.whatsapp)"
@@ -465,7 +465,7 @@ const whatsappLink = (phone) => {
                                 v-if="item.status === 'inactive'"
                                 class="px-1.5 py-0.5 border border-dashed border-outline rounded-xs font-mono text-label-sm text-muted"
                             >
-                                Nonaktif
+                                
                             </span>
                         </div>
                         <p class="font-title text-title-md text-on-surface truncate">{{ item.display_title }}</p>
@@ -497,7 +497,7 @@ const whatsappLink = (phone) => {
                 <div>
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">Manajemen Pelanggan</span>
                     <h1 class="font-headline text-headline-lg text-on-surface mt-0.5 text-balance">
-                        Direktori Pelanggan &amp; Riwayat Transaksi
+                        Direktori Pelanggan
                     </h1>
                 </div>
 
@@ -554,7 +554,7 @@ const whatsappLink = (phone) => {
             >
                 <div class="flex items-center justify-between border-b border-border pb-3">
                     <div>
-                        <h2 class="font-title text-title-lg text-on-surface">Tambah Profil Pelanggan Baru</h2>
+                        <h2 class="font-title text-title-lg text-on-surface">Pelanggan Baru</h2>
                         <p class="font-body text-body-sm text-secondary">
                             Sistem memeriksa duplikasi WhatsApp/email secara otomatis tanpa menggabungkan profil tanpa konfirmasi.
                         </p>
@@ -583,7 +583,7 @@ const whatsappLink = (phone) => {
 
                     <div class="flex flex-col gap-1">
                         <label for="d-customer-name" class="font-label text-label-sm text-on-surface">
-                            Nama PIC / Pelanggan *
+                            Nama Pelanggan *
                         </label>
                         <input
                             id="d-customer-name"
@@ -634,7 +634,7 @@ const whatsappLink = (phone) => {
 
                     <div class="flex flex-col gap-1">
                         <label for="d-customer-email" class="font-label text-label-sm text-on-surface">
-                            Email Resmi (Opsional)
+                            Email (Opsional)
                         </label>
                         <input
                             id="d-customer-email"
@@ -650,7 +650,7 @@ const whatsappLink = (phone) => {
 
                     <div class="flex flex-col gap-1">
                         <label for="d-customer-address" class="font-label text-label-sm text-on-surface">
-                            Domisili / Alamat (Opsional)
+                            Alamat (Opsional)
                         </label>
                         <input
                             id="d-customer-address"
@@ -664,7 +664,7 @@ const whatsappLink = (phone) => {
 
                 <div class="flex flex-col gap-1">
                     <label for="d-customer-notes" class="font-label text-label-sm text-on-surface">
-                        Catatan Internal Studio (Opsional)
+                        Catatan (Opsional)
                     </label>
                     <textarea
                         id="d-customer-notes"
@@ -707,7 +707,7 @@ const whatsappLink = (phone) => {
                         :disabled="createForm.processing"
                         class="px-4 py-2 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-secondary disabled:opacity-50"
                     >
-                        {{ createForm.processing ? 'Menyimpan...' : 'Simpan Profil Pelanggan' }}
+                        {{ createForm.processing ? 'Menyimpan...' : 'Simpan' }}
                     </button>
                 </div>
             </form>
@@ -904,7 +904,7 @@ const whatsappLink = (phone) => {
                                 class="inline-flex items-center gap-1.5 bg-primary text-on-primary rounded-sm px-3.5 py-2 font-label text-label-md hover:bg-secondary"
                             >
                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
-                                <span>Detail &amp; Edit Profil</span>
+                                <span>Detai Profil</span>
                             </Link>
                         </div>
                     </div>
@@ -931,14 +931,14 @@ const whatsappLink = (phone) => {
                         </div>
 
                         <div class="p-3.5 bg-surface-container border border-border rounded-sm flex flex-col gap-1">
-                            <span class="font-mono text-label-sm text-muted uppercase">Email Resmi</span>
+                            <span class="font-mono text-label-sm text-muted uppercase">Email</span>
                             <span class="font-body text-body-md text-on-surface break-all">
                                 {{ selectedCustomer.email || '—' }}
                             </span>
                         </div>
 
                         <div class="p-3.5 bg-surface-container border border-border rounded-sm flex flex-col gap-1">
-                            <span class="font-mono text-label-sm text-muted uppercase">Domisili / Alamat</span>
+                            <span class="font-mono text-label-sm text-muted uppercase">Alamat</span>
                             <span class="font-body text-body-md text-on-surface">
                                 {{ selectedCustomer.address || '—' }}
                             </span>
@@ -995,7 +995,7 @@ const whatsappLink = (phone) => {
                             :href="`/admin/customers/${selectedCustomer.id}`"
                             class="inline-flex items-center gap-1 font-label text-label-md text-on-surface underline"
                         >
-                            <span>Buka Riwayat Lengkap &amp; Ubah Data</span>
+                            <span>Riwayat &amp; Ubah Data</span>
                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
                         </Link>
                     </div>

@@ -168,7 +168,7 @@ function orderPaymentMeta(paymentStatus) {
                         Ringkasan Operasional
                     </span>
                     <h1 class="font-headline text-headline-lg text-on-surface mt-1">
-                        Dasbor Bisnis Raffaw Studio
+                        Dasbor Workspace
                     </h1>
                 </div>
                 <div class="flex items-center gap-2">
@@ -295,7 +295,7 @@ function orderPaymentMeta(paymentStatus) {
                                     No. Referensi
                                 </th>
                                 <th scope="col" class="px-6 py-3 font-label text-label-sm text-secondary uppercase tracking-wider">
-                                    Pelanggan / Instansi
+                                    Pelanggan
                                 </th>
                                 <th scope="col" class="px-6 py-3 font-label text-label-sm text-secondary uppercase tracking-wider">
                                     Layanan
@@ -399,7 +399,7 @@ function orderPaymentMeta(paymentStatus) {
                                     Pelanggan
                                 </th>
                                 <th scope="col" class="px-6 py-3 font-label text-label-sm text-secondary uppercase tracking-wider">
-                                    Tahap Alur Kerja
+                                    Tahap
                                 </th>
                                 <th scope="col" class="px-6 py-3 font-label text-label-sm text-secondary uppercase tracking-wider">
                                     Total
