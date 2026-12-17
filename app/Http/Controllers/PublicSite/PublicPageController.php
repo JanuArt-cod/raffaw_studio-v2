@@ -343,13 +343,18 @@ class PublicPageController extends Controller
      */
     private function transformPortfolio(PortfolioItem $item): array
     {
+        $clientType = (string) ($item->client_type ?? '');
+        $description = (string) ($item->description ?? '');
+
         return [
             'id' => $item->id,
             'title' => $item->title,
             'slug' => $item->slug,
             'category' => $item->category,
-            'client_type' => $item->client_type ?? '',
-            'description' => $item->description ?? '',
+            'client_type' => $clientType,
+            'client_segment' => $clientType,
+            'description' => $description,
+            'summary' => $description,
             'project_year' => $item->project_year,
             'is_featured' => (bool) $item->is_featured,
             'cover_url' => $item->cover_url,
@@ -361,6 +366,8 @@ class PublicPageController extends Controller
      */
     private function transformDigitalProduct(DigitalProduct $product): array
     {
+        $thumbnailUrl = $product->thumbnail_url;
+
         return [
             'id' => $product->id,
             'code' => $product->code,
@@ -370,7 +377,8 @@ class PublicPageController extends Controller
             'format_label' => $product->format_label ?? '',
             'description' => $product->description ?? '',
             'formatted_price' => $product->formatted_price,
-            'thumbnail_url' => $product->thumbnail_url,
+            'thumbnail_url' => $thumbnailUrl,
+            'cover_url' => $thumbnailUrl,
             'features' => $product->features
                 ->pluck('feature_text')
                 ->values()
