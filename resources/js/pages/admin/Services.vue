@@ -52,6 +52,7 @@ const hasPermission = (permissionKey) => {
 
 const canCreate = computed(() => hasPermission('services.create'));
 const canUpdate = computed(() => hasPermission('services.update'));
+const canManageCategories = computed(() => canCreate.value || canUpdate.value);
 
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 const flashError = computed(() => page.props.flash?.error ?? null);
@@ -80,6 +81,15 @@ const showCreateModal = ref(false);
 const showAddFieldForm = ref(false);
 const editingFieldId = ref(null);
 
+const getDefaultCategoryId = () => {
+    const preferred =
+        props.categories.find((category) => category.is_active) ??
+        props.categories[0] ??
+        null;
+
+    return preferred ? preferred.id : '';
+};
+
 watch(
     () => props.selectedServiceId,
     (nextId) => {
@@ -103,6 +113,18 @@ watch(
     }
 );
 
+watch(
+    () => props.categories,
+    (nextCategories) => {
+        if (
+            activeCategorySlug.value !== 'all' &&
+            !nextCategories.some((category) => category.slug === activeCategorySlug.value)
+        ) {
+            activeCategorySlug.value = 'all';
+        }
+    }
+);
+
 const categoryTabs = computed(() => {
     const countsByCategory = props.services.reduce((acc, service) => {
         acc[service.category_slug] = (acc[service.category_slug] || 0) + 1;
@@ -116,7 +138,7 @@ const categoryTabs = computed(() => {
         },
         ...props.categories.map((category) => ({
             slug: category.slug,
-            label: `${category.name} (${countsByCategory[category.slug] || 0})`,
+            label: `${category.name}${category.is_active ? '' : ' [Nonaktif]'} (${countsByCategory[category.slug] || 0})`,
         })),
     ];
 });
@@ -178,7 +200,7 @@ const parseOptionsText = (rawText) =>
 
 // --- Edit Selected Service Form ---
 const editServiceForm = useForm({
-    category_id: selectedService.value?.category_id ?? props.categories[0]?.id ?? '',
+    category_id: selectedService.value?.category_id ?? getDefaultCategoryId(),
     code: selectedService.value?.code ?? '',
     name: selectedService.value?.name ?? '',
     description: selectedService.value?.description ?? '',
@@ -189,23 +211,27 @@ const editServiceForm = useForm({
     is_active: selectedService.value?.is_active ?? true,
 });
 
-watch(
-    selectedService,
-    (service) => {
-        if (!service) {
-            return;
-        }
+const syncEditServiceForm = (service) => {
+    if (!service) {
+        return;
+    }
 
-        editServiceForm.clearErrors();
-        editServiceForm.category_id = service.category_id;
-        editServiceForm.code = service.code;
-        editServiceForm.name = service.name;
-        editServiceForm.description = service.description ?? '';
-        editServiceForm.pricing_mode = service.pricing_mode;
-        editServiceForm.price_amount = service.price_amount ?? '';
-        editServiceForm.target_audiences = [...(service.target_audiences ?? [])];
-        editServiceForm.show_drive_link_field = Boolean(service.show_drive_link_field);
-        editServiceForm.is_active = Boolean(service.is_active);
+    editServiceForm.clearErrors();
+    editServiceForm.category_id = service.category_id;
+    editServiceForm.code = service.code;
+    editServiceForm.name = service.name;
+    editServiceForm.description = service.description ?? '';
+    editServiceForm.pricing_mode = service.pricing_mode;
+    editServiceForm.price_amount = service.price_amount ?? '';
+    editServiceForm.target_audiences = [...(service.target_audiences ?? [])];
+    editServiceForm.show_drive_link_field = Boolean(service.show_drive_link_field);
+    editServiceForm.is_active = Boolean(service.is_active);
+};
+
+watch(
+    () => selectedService.value?.id,
+    () => {
+        syncEditServiceForm(selectedService.value);
     },
     { immediate: true }
 );
@@ -235,6 +261,9 @@ const submitUpdateService = () => {
         }))
         .put(`/admin/services/${selectedService.value.id}`, {
             preserveScroll: true,
+            onSuccess: () => {
+                syncEditServiceForm(selectedService.value);
+            },
         });
 };
 
@@ -248,13 +277,16 @@ const toggleServiceStatus = () => {
         {},
         {
             preserveScroll: true,
+            onSuccess: () => {
+                syncEditServiceForm(selectedService.value);
+            },
         }
     );
 };
 
 // --- Create Service Form ---
 const createServiceForm = useForm({
-    category_id: props.categories[0]?.id ?? '',
+    category_id: getDefaultCategoryId(),
     code: '',
     name: '',
     description: '',
@@ -266,9 +298,13 @@ const createServiceForm = useForm({
 });
 
 const openCreateModal = () => {
+    if (!canCreate.value) {
+        return;
+    }
+
     createServiceForm.reset();
     createServiceForm.clearErrors();
-    createServiceForm.category_id = props.categories[0]?.id ?? '';
+    createServiceForm.category_id = getDefaultCategoryId();
     createServiceForm.target_audiences = ['UMKM', 'Perusahaan'];
     createServiceForm.show_drive_link_field = true;
     createServiceForm.is_active = true;
@@ -417,6 +453,182 @@ const deleteField = (field) => {
         preserveScroll: true,
     });
 };
+
+// --- Business Categories Modal ---
+const showCategoryModal = ref(false);
+const editingCategory = ref(null);
+const categoryTargetForm = ref(null); // 'create' | 'edit' | null
+const togglingCategoryId = ref(null);
+const categoryFeedback = ref(null); // { type: 'status' | 'error', message: string }
+
+const categoryForm = useForm({
+    name: '',
+    description: '',
+    is_active: true,
+});
+
+const resetCategoryForm = () => {
+    editingCategory.value = null;
+    categoryForm.reset();
+    categoryForm.clearErrors();
+    categoryForm.is_active = true;
+};
+
+const openCategoryModal = (targetForm = null) => {
+    if (targetForm !== null && !canCreate.value) {
+        return;
+    }
+
+    if (targetForm === null && !canManageCategories.value) {
+        return;
+    }
+
+    categoryTargetForm.value = targetForm;
+    categoryFeedback.value = null;
+    resetCategoryForm();
+    showCategoryModal.value = true;
+};
+
+const closeCategoryModal = () => {
+    showCategoryModal.value = false;
+    categoryTargetForm.value = null;
+    categoryFeedback.value = null;
+    resetCategoryForm();
+};
+
+const startEditCategory = (category) => {
+    if (!canUpdate.value) {
+        return;
+    }
+
+    categoryFeedback.value = null;
+    editingCategory.value = category;
+    categoryForm.clearErrors();
+    categoryForm.name = category.name;
+    categoryForm.description = category.description ?? '';
+    categoryForm.is_active = Boolean(category.is_active);
+};
+
+const cancelEditCategory = () => {
+    resetCategoryForm();
+};
+
+const submitCategory = () => {
+    categoryFeedback.value = null;
+
+    if (editingCategory.value) {
+        if (!canUpdate.value) {
+            return;
+        }
+
+        const updatedName = categoryForm.name.trim();
+
+        categoryForm.put(`/admin/service-categories/${editingCategory.value.id}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                resetCategoryForm();
+                categoryFeedback.value = {
+                    type: 'status',
+                    message:
+                        page.props.flash?.status ||
+                        `Kategori bisnis "${updatedName}" berhasil diperbarui.`,
+                };
+            },
+        });
+        return;
+    }
+
+    if (!canCreate.value) {
+        return;
+    }
+
+    const submittedRawName = categoryForm.name.trim();
+    const submittedName = submittedRawName.toLowerCase();
+    const targetForm = categoryTargetForm.value;
+
+    categoryForm.post('/admin/service-categories', {
+        preserveScroll: true,
+        onSuccess: () => {
+            const matched = props.categories.find(
+                (item) => item.name.trim().toLowerCase() === submittedName
+            );
+
+            if (matched && targetForm === 'create') {
+                createServiceForm.category_id = matched.id;
+                closeCategoryModal();
+                return;
+            }
+
+            if (matched && targetForm === 'edit') {
+                editServiceForm.category_id = matched.id;
+                closeCategoryModal();
+                return;
+            }
+
+            resetCategoryForm();
+            categoryFeedback.value = {
+                type: 'status',
+                message:
+                    page.props.flash?.status ||
+                    `Kategori bisnis "${submittedRawName}" berhasil ditambahkan.`,
+            };
+        },
+    });
+};
+
+const toggleCategoryActive = (category) => {
+    if (!canUpdate.value || togglingCategoryId.value === category.id) {
+        return;
+    }
+
+    if (
+        category.is_active &&
+        category.services_count > 0 &&
+        !window.confirm(
+            `Kategori "${category.name}" memiliki ${category.services_count} layanan. Menonaktifkan kategori akan menyembunyikan seluruh layanan di dalamnya dari katalog publik. Lanjutkan?`
+        )
+    ) {
+        return;
+    }
+
+    const nextActive = !category.is_active;
+    togglingCategoryId.value = category.id;
+    categoryFeedback.value = null;
+
+    router.put(
+        `/admin/service-categories/${category.id}`,
+        {
+            name: category.name,
+            description: category.description ?? '',
+            is_active: nextActive,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (editingCategory.value?.id === category.id) {
+                    categoryForm.is_active = nextActive;
+                }
+
+                categoryFeedback.value = {
+                    type: 'status',
+                    message:
+                        page.props.flash?.status ||
+                        `Kategori "${category.name}" berhasil ${nextActive ? 'diaktifkan' : 'dinonaktifkan'}.`,
+                };
+            },
+            onError: (errors) => {
+                const firstError = Object.values(errors)[0];
+                categoryFeedback.value = {
+                    type: 'error',
+                    message: firstError || 'Gagal memperbarui status kategori bisnis.',
+                };
+            },
+            onFinish: () => {
+                togglingCategoryId.value = null;
+            },
+        }
+    );
+};
 </script>
 
 <template>
@@ -452,6 +664,16 @@ const deleteField = (field) => {
                                 class="w-full bg-surface text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-2 font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                             >
                         </div>
+
+                        <button
+                            v-if="canManageCategories"
+                            type="button"
+                            class="inline-flex items-center gap-1.5 bg-surface text-on-surface border border-border rounded-sm px-3.5 py-2 font-label text-label-md hover:bg-surface-container transition-colors duration-state-change"
+                            @click="openCategoryModal()"
+                        >
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">category</span>
+                            <span>Kategori Bisnis</span>
+                        </button>
 
                         <button
                             v-if="canCreate"
@@ -664,17 +886,31 @@ const deleteField = (field) => {
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label for="edit-service-category" class="font-label text-label-sm text-muted uppercase">
-                                    Kategori Bisnis
-                                </label>
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="edit-service-category" class="font-label text-label-sm text-muted uppercase">
+                                        Kategori Bisnis
+                                    </label>
+                                    <button
+                                        v-if="canCreate"
+                                        type="button"
+                                        class="font-mono text-label-sm text-on-surface underline hover:text-secondary"
+                                        @click="openCategoryModal('edit')"
+                                    >
+                                        + Baru
+                                    </button>
+                                </div>
                                 <select
                                     id="edit-service-category"
                                     v-model="editServiceForm.category_id"
-                                    :disabled="!canUpdate"
+                                    required
+                                    :disabled="!canUpdate || categories.length === 0"
                                     class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-75"
                                 >
+                                    <option v-if="categories.length === 0" value="" disabled>
+                                        Belum ada kategori bisnis
+                                    </option>
                                     <option v-for="category in categories" :key="category.id" :value="category.id">
-                                        {{ category.name }}
+                                        {{ category.name }}{{ category.is_active ? '' : ' (Nonaktif)' }}
                                     </option>
                                 </select>
                                 <span v-if="editServiceForm.errors.category_id" class="font-body text-body-sm text-on-surface font-medium">
@@ -1118,6 +1354,7 @@ const deleteField = (field) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-create-service-title"
+            @click.self="showCreateModal = false"
         >
             <form
                 class="w-full max-w-2xl bg-surface border border-deep-black rounded-sm p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto"
@@ -1176,18 +1413,39 @@ const deleteField = (field) => {
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label for="create-service-category" class="font-label text-label-sm text-muted uppercase">
-                            Kategori Bisnis
-                        </label>
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="create-service-category" class="font-label text-label-sm text-muted uppercase">
+                                Kategori Bisnis
+                            </label>
+                            <button
+                                v-if="canCreate"
+                                type="button"
+                                class="font-mono text-label-sm text-on-surface underline hover:text-secondary"
+                                @click="openCategoryModal('create')"
+                            >
+                                Baru
+                            </button>
+                        </div>
                         <select
                             id="create-service-category"
                             v-model="createServiceForm.category_id"
-                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                            required
+                            :disabled="categories.length === 0"
+                            class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none disabled:opacity-60"
                         >
+                            <option v-if="categories.length === 0" value="" disabled>
+                                Belum ada kategori bisnis
+                            </option>
                             <option v-for="category in categories" :key="category.id" :value="category.id">
-                                {{ category.name }}
+                                {{ category.name }}{{ category.is_active ? '' : ' (Nonaktif)' }}
                             </option>
                         </select>
+                        <span v-if="createServiceForm.errors.category_id" class="font-body text-body-sm text-on-surface font-medium">
+                            {{ createServiceForm.errors.category_id }}
+                        </span>
+                        <span v-else-if="categories.length === 0" class="font-body text-body-sm text-muted">
+                            Klik "+ Kategori Baru" terlebih dahulu untuk menambahkan kategori.
+                        </span>
                     </div>
 
                     <div class="flex flex-col gap-1.5">
@@ -1286,13 +1544,223 @@ const deleteField = (field) => {
                     </button>
                     <button
                         type="submit"
-                        :disabled="createServiceForm.processing"
+                        :disabled="createServiceForm.processing || categories.length === 0"
                         class="px-4 py-2 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-secondary disabled:opacity-60"
                     >
                         {{ createServiceForm.processing ? 'Menyimpan...' : 'Simpan Layanan Baru' }}
                     </button>
                 </div>
             </form>
+        </div>
+
+        <!-- MODAL KELOLA KATEGORI BISNIS -->
+        <div
+            v-if="showCategoryModal && canManageCategories"
+            class="fixed inset-0 z-[60] bg-pure-black/60 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="category-modal-title"
+            @click.self="closeCategoryModal"
+        >
+            <div class="w-full max-w-2xl bg-surface border border-deep-black rounded-sm flex flex-col max-h-[90vh] overflow-hidden">
+                <div class="px-6 py-4 border-b border-border flex items-center justify-between gap-4">
+                    <div>
+                        <p class="font-mono text-label-sm text-muted uppercase tracking-wider">Master Kategori</p>
+                        <h2 id="category-modal-title" class="font-headline text-headline-sm text-on-surface">
+                            Kelola Kategori Bisnis
+                        </h2>
+                    </div>
+                    <button
+                        type="button"
+                        aria-label="Tutup modal kategori"
+                        class="p-1.5 text-muted hover:text-on-surface"
+                        @click="closeCategoryModal"
+                    >
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 overflow-y-auto flex flex-col gap-5">
+                    <!-- Inline Feedback Inside Modal -->
+                    <div
+                        v-if="categoryFeedback"
+                        class="border rounded-sm p-3 flex items-center justify-between gap-3"
+                        :class="
+                            categoryFeedback.type === 'error'
+                                ? 'border-deep-black bg-surface-container'
+                                : 'border-deep-black bg-surface'
+                        "
+                        role="status"
+                    >
+                        <span class="font-body text-body-sm text-on-surface">
+                            {{ categoryFeedback.message }}
+                        </span>
+                        <span class="font-mono text-label-sm text-muted uppercase shrink-0">
+                            {{ categoryFeedback.type === 'error' ? 'Gagal' : 'Status' }}
+                        </span>
+                    </div>
+
+                    <!-- Form Tambah / Ubah Kategori -->
+                    <form
+                        v-if="editingCategory ? canUpdate : canCreate"
+                        class="p-4 bg-surface-container border border-border rounded-sm flex flex-col gap-4"
+                        @submit.prevent="submitCategory"
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-label text-label-md text-on-surface">
+                                {{ editingCategory ? `Ubah Kategori: ${editingCategory.name}` : 'Tambah Kategori Bisnis Baru' }}
+                            </span>
+                            <button
+                                v-if="editingCategory"
+                                type="button"
+                                class="font-mono text-label-sm text-muted underline hover:text-on-surface"
+                                @click="cancelEditCategory"
+                            >
+                                Batal Ubah
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label for="category-name" class="font-label text-label-sm text-on-surface uppercase">
+                                    Nama Kategori
+                                </label>
+                                <input
+                                    id="category-name"
+                                    v-model="categoryForm.name"
+                                    type="text"
+                                    required
+                                    maxlength="120"
+                                    placeholder="Contoh: Desain Grafis"
+                                    class="bg-surface border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                                >
+                                <span v-if="categoryForm.errors.name" class="font-body text-body-sm text-on-surface font-medium">
+                                    {{ categoryForm.errors.name }}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col gap-1.5">
+                                <label for="category-description" class="font-label text-label-sm text-on-surface uppercase">
+                                    Deskripsi Singkat (Opsional)
+                                </label>
+                                <input
+                                    id="category-description"
+                                    v-model="categoryForm.description"
+                                    type="text"
+                                    maxlength="500"
+                                    placeholder="Cakupan layanan dalam kategori ini..."
+                                    class="bg-surface border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                                >
+                                <span v-if="categoryForm.errors.description" class="font-body text-body-sm text-on-surface font-medium">
+                                    {{ categoryForm.errors.description }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                            <label for="category-is-active" class="inline-flex items-center gap-2 cursor-pointer">
+                                <input
+                                    id="category-is-active"
+                                    v-model="categoryForm.is_active"
+                                    type="checkbox"
+                                    class="rounded-xs border-outline text-primary focus:ring-primary"
+                                >
+                                <span class="font-body text-body-sm text-on-surface">Aktifkan kategori pada katalog</span>
+                            </label>
+
+                            <button
+                                type="submit"
+                                :disabled="categoryForm.processing"
+                                class="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary rounded-sm px-4 py-2 font-label text-label-md hover:bg-secondary disabled:opacity-50"
+                            >
+                                <span>
+                                    {{
+                                        categoryForm.processing
+                                            ? 'Menyimpan...'
+                                            : editingCategory
+                                                ? 'Simpan Perubahan'
+                                                : 'Simpan Kategori'
+                                    }}
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div
+                        v-else
+                        class="p-3.5 bg-surface-container border border-dashed border-border rounded-sm font-body text-body-sm text-muted"
+                    >
+                        Pilih tombol <strong class="text-on-surface">Ubah</strong> pada daftar kategori di bawah untuk memperbarui data atau status kategori bisnis.
+                    </div>
+
+                    <!-- Daftar Kategori Terdaftar -->
+                    <div class="flex flex-col gap-2">
+                        <span class="font-mono text-label-sm text-muted uppercase tracking-wider">
+                            Daftar Kategori Terdaftar ({{ categories.length }})
+                        </span>
+
+                        <div
+                            v-if="categories.length === 0"
+                            class="border border-dashed border-border bg-surface-container rounded-sm p-6 text-center flex flex-col gap-1"
+                        >
+                            <span class="font-title text-title-md text-on-surface">Belum ada kategori bisnis</span>
+                            <p class="font-body text-body-sm text-muted">
+                                Tambahkan kategori pertama melalui formulir di atas untuk mulai mengelompokkan layanan.
+                            </p>
+                        </div>
+
+                        <div v-else class="border border-border rounded-sm divide-y divide-border">
+                            <div
+                                v-for="cat in categories"
+                                :key="cat.id"
+                                class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface"
+                            >
+                                <div class="min-w-0 flex flex-col gap-0.5">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-label text-label-md text-on-surface">{{ cat.name }}</span>
+                                        <span class="px-1.5 py-0.5 bg-surface-container border border-border rounded-xs font-mono text-label-sm text-muted tabular-nums">
+                                            {{ cat.services_count }} layanan
+                                        </span>
+                                        <span
+                                            v-if="!cat.is_active"
+                                            class="px-1.5 py-0.5 border border-border border-dashed bg-surface-container rounded-xs font-mono text-label-sm text-muted"
+                                        >
+                                            Nonaktif
+                                        </span>
+                                    </div>
+                                    <p v-if="cat.description" class="font-body text-body-sm text-muted">
+                                        {{ cat.description }}
+                                    </p>
+                                </div>
+
+                                <div v-if="canUpdate" class="flex items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container"
+                                        @click="startEditCategory(cat)"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :disabled="togglingCategoryId === cat.id"
+                                        class="px-2.5 py-1 border border-border rounded-xs font-label text-label-sm text-on-surface hover:bg-surface-container disabled:opacity-50"
+                                        @click="toggleCategoryActive(cat)"
+                                    >
+                                        {{
+                                            togglingCategoryId === cat.id
+                                                ? 'Memproses...'
+                                                : cat.is_active
+                                                    ? 'Nonaktifkan'
+                                                    : 'Aktifkan'
+                                        }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </component>
 </template>

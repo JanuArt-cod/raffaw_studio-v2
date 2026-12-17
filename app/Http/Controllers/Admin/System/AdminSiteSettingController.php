@@ -110,6 +110,8 @@ class AdminSiteSettingController extends Controller
                     $newValue = $request->exists($key)
                         ? ($request->boolean($key) ? '1' : '0')
                         : (string) ($existing[$key] ?? $definition['value']);
+                } elseif ($key === 'tiktok_videos_json' && $request->exists($key)) {
+                    $newValue = $this->normalizeTiktokVideosJson($validated[$key] ?? '');
                 } elseif ($request->exists($key)) {
                     $newValue = trim((string) ($validated[$key] ?? ''));
                 } else {
@@ -175,6 +177,64 @@ class AdminSiteSettingController extends Controller
         $detail = implode('; ', array_filter($summaryParts));
 
         return back()->with('status', "Reset {$labelMap[$target]} selesai ({$detail}).");
+    }
+
+    private function normalizeTiktokVideosJson(?string $raw): string
+    {
+        $trimmed = trim((string) $raw);
+        if ($trimmed === '') {
+            return '[]';
+        }
+
+        $items = [];
+        $decoded = json_decode($trimmed, true);
+        if (is_array($decoded)) {
+            $items = $decoded;
+        } else {
+            $lines = preg_split('/\r?\n/', $trimmed) ?: [];
+            foreach ($lines as $line) {
+                $lineUrl = trim($line);
+                if ($lineUrl !== '') {
+                    $items[] = ['url' => $lineUrl, 'title' => ''];
+                }
+            }
+        }
+
+        $normalized = [];
+        foreach ($items as $item) {
+            if (is_string($item)) {
+                $url = trim($item);
+                $title = '';
+                $videoId = '';
+            } elseif (is_array($item)) {
+                $url = trim((string) ($item['url'] ?? $item['video_url'] ?? ''));
+                $title = trim((string) ($item['title'] ?? $item['caption'] ?? ''));
+                $videoId = trim((string) ($item['video_id'] ?? ''));
+            } else {
+                continue;
+            }
+
+            if ($url === '') {
+                continue;
+            }
+
+            if ($videoId === '' && preg_match('/\/(?:video|v|embed\/v2|player\/v1)\/(\d+)/i', $url, $matches)) {
+                $videoId = $matches[1];
+            }
+
+            $entry = [
+                'url' => $url,
+                'title' => $title,
+            ];
+
+            if ($videoId !== '') {
+                $entry['video_id'] = $videoId;
+            }
+
+            $normalized[] = $entry;
+        }
+
+        return json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]';
     }
 
     /**

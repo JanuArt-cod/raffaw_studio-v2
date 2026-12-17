@@ -280,4 +280,93 @@ class AdminServiceController extends Controller
 
         return $slug;
     }
+
+    // Di dalam index(), tambahkan 'sort_order' pada map $categories:
+    // 'sort_order' => (int) $category->sort_order,
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('service_categories', 'name')],
+            'description' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'name.required' => 'Nama kategori bisnis wajib diisi.',
+            'name.unique' => 'Nama kategori bisnis sudah terdaftar.',
+            'name.max' => 'Nama kategori bisnis maksimal 120 karakter.',
+            'description.max' => 'Deskripsi kategori maksimal 500 karakter.',
+        ]);
+
+        $category = DB::transaction(function () use ($validated): ServiceCategory {
+            $nextSortOrder = ((int) ServiceCategory::query()->max('sort_order')) + 1;
+
+            return ServiceCategory::create([
+                'name' => trim($validated['name']),
+                'slug' => $this->generateUniqueCategorySlug($validated['name']),
+                'description' => isset($validated['description']) && trim((string) $validated['description']) !== ''
+                    ? trim((string) $validated['description'])
+                    : null,
+                'sort_order' => $nextSortOrder,
+                'is_active' => (bool) ($validated['is_active'] ?? true),
+            ]);
+        });
+
+        return back()->with('status', "Kategori bisnis \"{$category->name}\" berhasil ditambahkan.");
+    }
+
+    public function updateCategory(Request $request, ServiceCategory $category): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('service_categories', 'name')->ignore($category->id),
+            ],
+            'description' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'name.required' => 'Nama kategori bisnis wajib diisi.',
+            'name.unique' => 'Nama kategori bisnis sudah digunakan kategori lain.',
+            'name.max' => 'Nama kategori bisnis maksimal 120 karakter.',
+            'description.max' => 'Deskripsi kategori maksimal 500 karakter.',
+        ]);
+
+        $trimmedName = trim($validated['name']);
+        $nameChanged = $category->name !== $trimmedName;
+
+        $category->update([
+            'name' => $trimmedName,
+            'slug' => $nameChanged ? $this->generateUniqueCategorySlug($trimmedName, $category->id) : $category->slug,
+            'description' => isset($validated['description']) && trim((string) $validated['description']) !== ''
+                ? trim((string) $validated['description'])
+                : null,
+            'is_active' => (bool) ($validated['is_active'] ?? $category->is_active),
+        ]);
+
+        return back()->with('status', "Kategori bisnis \"{$category->name}\" berhasil diperbarui.");
+    }
+
+    private function generateUniqueCategorySlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name);
+        if ($base === '') {
+            $base = 'kategori';
+        }
+
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            ServiceCategory::query()
+                ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
+                ->where('slug', $slug)
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
 }

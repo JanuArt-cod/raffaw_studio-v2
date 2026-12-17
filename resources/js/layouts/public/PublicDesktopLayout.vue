@@ -12,13 +12,14 @@ const currentUrl = computed(() => page.url.split('?')[0]);
 const siteSettings = computed(() => page.props.siteSettings ?? {});
 
 const navItems = [
-    { label: 'Beranda', href: '/' },
-    { label: 'Tentang Kami', href: '/tentang-kami' },
-    { label: 'Layanan', href: '/layanan' },
-    { label: 'Portofolio', href: '/portofolio' },
-    { label: 'Produk Digital', href: '/produk-digital' },
-    { label: 'Cek Status', href: '/cek-status' },
-    { label: 'Kontak', href: '/kontak' },
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/tentang-kami' },
+    { label: 'Services', href: '/layanan' },
+    { label: 'Portfolio', href: '/portofolio' },
+    { label: 'e-Commerce', href: '/produk-digital' },
+    { label: 'Track Status', href: '/cek-status' },
+    { label: 'Contact', href: '/kontak' },
+    { label: 'Blog', href: '/blog' },
 ];
 
 const serviceFooterLinks = [

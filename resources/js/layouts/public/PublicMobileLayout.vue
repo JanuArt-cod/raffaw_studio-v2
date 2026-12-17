@@ -13,23 +13,25 @@ const siteSettings = computed(() => page.props.siteSettings ?? {});
 const isMenuOpen = ref(false);
 
 const quickNavItems = [
-    { label: 'Beranda', href: '/' },
-    { label: 'Layanan', href: '/layanan' },
-    { label: 'Portofolio', href: '/portofolio' },
-    { label: 'Produk Digital', href: '/produk-digital' },
-    { label: 'Cek Status', href: '/cek-status' },
-    { label: 'Tentang', href: '/tentang-kami' },
-    { label: 'Kontak', href: '/kontak' },
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/layanan' },
+    { label: 'Portfolio', href: '/portofolio' },
+    { label: 'e-Commerce', href: '/produk-digital' },
+    { label: 'Blog', href: '/blog' },
+    { label: 'Track Status', href: '/cek-status' },
+    { label: 'About', href: '/tentang-kami' },
+    { label: 'Contact', href: '/kontak' },
 ];
 
 const drawerNavItems = [
-    { label: 'Beranda', href: '/' },
-    { label: 'Tentang Kami', href: '/tentang-kami' },
-    { label: 'Katalog Layanan', href: '/layanan' },
-    { label: 'Portofolio', href: '/portofolio' },
-    { label: 'Produk Digital', href: '/produk-digital' },
-    { label: 'Cek Status', href: '/cek-status' },
-    { label: 'Kontak', href: '/kontak' },
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/tentang-kami' },
+    { label: 'Service Catalog', href: '/layanan' },
+    { label: 'Portfolio', href: '/portofolio' },
+    { label: 'Digital Products', href: '/produk-digital' },
+    { label: 'Blog & Artikel', href: '/blog' },
+    { label: 'Track Status', href: '/cek-status' },
+    { label: 'Contact', href: '/kontak' },
 ];
 
 const isActive = (href) => {

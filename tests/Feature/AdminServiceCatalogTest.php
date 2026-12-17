@@ -136,6 +136,43 @@ class AdminServiceCatalogTest extends TestCase
         $this->assertDatabaseMissing('service_form_fields', ['id' => $newField->id]);
     }
 
+    public function test_super_admin_can_create_and_update_service_categories(): void
+    {
+        $this->seed(RbacSeeder::class);
+        $this->seed(ServiceCatalogSeeder::class);
+
+        $owner = User::where('email', 'owner@raffawstudio.local')->firstOrFail();
+
+        $createResponse = $this->actingAs($owner)->post('/admin/service-categories', [
+            'name' => 'Konsultasi Branding',
+            'description' => 'Pendampingan strategi visual dan komunikasi merek.',
+            'is_active' => true,
+        ]);
+
+        $createResponse->assertSessionHasNoErrors();
+        $category = ServiceCategory::where('slug', 'konsultasi-branding')->firstOrFail();
+        $this->assertSame('Konsultasi Branding', $category->name);
+
+        $duplicateResponse = $this->actingAs($owner)->post('/admin/service-categories', [
+            'name' => 'Konsultasi Branding',
+        ]);
+        $duplicateResponse->assertSessionHasErrors('name');
+
+        $updateResponse = $this->actingAs($owner)->put("/admin/service-categories/{$category->id}", [
+            'name' => 'Konsultasi & Strategi Merek',
+            'description' => 'Pembaruan deskripsi kategori.',
+            'is_active' => false,
+        ]);
+
+        $updateResponse->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('service_categories', [
+            'id' => $category->id,
+            'name' => 'Konsultasi & Strategi Merek',
+            'slug' => 'konsultasi-strategi-merek',
+            'is_active' => false,
+        ]);
+    }
+
     public function test_staff_without_services_permission_gets_forbidden_response(): void
     {
         $this->seed(RbacSeeder::class);

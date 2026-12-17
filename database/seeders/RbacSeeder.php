@@ -65,6 +65,12 @@ class RbacSeeder extends Seeder
             ['module' => 'digital_products', 'action' => 'update', 'name' => 'Ubah Produk Digital & Tautan'],
             ['module' => 'digital_products', 'action' => 'delete', 'name' => 'Hapus Produk Digital'],
 
+            // Blog & Artikel SEO
+            ['module' => 'blog', 'action' => 'view', 'name' => 'Lihat Daftar & Detail Artikel Blog'],
+            ['module' => 'blog', 'action' => 'create', 'name' => 'Buat Artikel Blog Baru'],
+            ['module' => 'blog', 'action' => 'update', 'name' => 'Ubah Artikel Blog & Slot Iklan Produk'],
+            ['module' => 'blog', 'action' => 'delete', 'name' => 'Hapus Artikel Blog'],
+
             // Pengguna, Peran, & Pengaturan Sistem
             ['module' => 'users', 'action' => 'view', 'name' => 'Lihat Daftar Pengguna Internal'],
             ['module' => 'users', 'action' => 'create', 'name' => 'Tambah Pengguna Internal'],

@@ -101,6 +101,7 @@ const navigationGroups = computed(() => {
                 { label: 'Alur Kerja', icon: 'account_tree', href: '/admin/workflows', implemented: true, permission: 'workflows.view' },
                 { label: 'Portofolio', icon: 'photo_library', href: '/admin/portfolios', implemented: true, permission: 'portfolios.view' },
                 { label: 'Produk Digital', icon: 'inventory_2', href: '/admin/digital-products', implemented: true, permission: 'digital_products.view' },
+                { label: 'Blog & Artikel', icon: 'article', href: '/admin/blog', implemented: true, permission: 'blog.view' },
             ],
         },
         {

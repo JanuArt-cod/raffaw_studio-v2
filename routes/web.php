@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Auth\AdminAuthController;
+use App\Http\Controllers\Admin\Catalog\AdminBlogController;
 use App\Http\Controllers\Admin\Catalog\AdminServiceController;
 use App\Http\Controllers\Admin\Catalog\AdminServiceFormFieldController;
 use App\Http\Controllers\Admin\Catalog\AdminServiceWorkflowController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\Operations\AdminQuotationController;
 use App\Http\Controllers\Admin\System\AdminDashboardController;
 use App\Http\Controllers\Admin\System\AdminSiteSettingController;
 use App\Http\Controllers\Admin\System\AdminUserRoleController;
+use App\Http\Controllers\PublicSite\PublicBlogController;
 use App\Http\Controllers\PublicSite\PublicInquiryController;
 use App\Http\Controllers\PublicSite\PublicPageController;
 use App\Http\Controllers\PublicSite\PublicStatusCheckController;
@@ -31,6 +33,10 @@ Route::get('/portofolio', [PublicPageController::class, 'portfolios'])->name('pu
 Route::get('/produk-digital', [PublicPageController::class, 'digitalProducts'])->name('public.digital-products');
 Route::get('/tentang-kami', [PublicPageController::class, 'about'])->name('public.about');
 Route::get('/kontak', [PublicPageController::class, 'contact'])->name('public.contact');
+
+Route::get('/blog', [PublicBlogController::class, 'index'])->name('public.blog.index');
+Route::get('/blog/{slug}', [PublicBlogController::class, 'show'])->name('public.blog.show');
+Route::get('/sitemap.xml', [PublicBlogController::class, 'sitemap'])->name('public.sitemap');
 
 Route::get('/ajukan', [PublicInquiryController::class, 'create'])->name('public.inquiries.create');
 Route::post('/ajukan', [PublicInquiryController::class, 'store'])
@@ -115,6 +121,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('permission:services,update')
             ->name('services.toggle-status');
 
+        Route::post('/service-categories', [AdminServiceController::class, 'storeCategory'])
+            ->middleware('permission:services,create')
+            ->name('service-categories.store');
+
+        Route::put('/service-categories/{category}', [AdminServiceController::class, 'updateCategory'])
+            ->middleware('permission:services,update')
+            ->name('service-categories.update');
+
         Route::post('/services/{service}/fields', [AdminServiceFormFieldController::class, 'store'])
             ->middleware('permission:services,update')
             ->name('services.fields.store');
@@ -178,6 +192,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/digital-products/{digitalProduct}', [AdminShowcaseController::class, 'destroyDigitalProduct'])
             ->middleware('permission:digital_products,delete')
             ->name('digital-products.destroy');
+
+        Route::get('/blog', [AdminBlogController::class, 'index'])
+            ->middleware('permission:blog,view')
+            ->name('blog.index');
+
+        Route::post('/blog', [AdminBlogController::class, 'store'])
+            ->middleware('permission:blog,create')
+            ->name('blog.store');
+
+        Route::post('/blog/{blogPost}', [AdminBlogController::class, 'update'])
+            ->middleware('permission:blog,update')
+            ->name('blog.update');
+
+        Route::patch('/blog/{blogPost}/toggle-publish', [AdminBlogController::class, 'togglePublish'])
+            ->middleware('permission:blog,update')
+            ->name('blog.toggle-publish');
+
+        Route::delete('/blog/{blogPost}', [AdminBlogController::class, 'destroy'])
+            ->middleware('permission:blog,delete')
+            ->name('blog.destroy');
 
         Route::get('/inquiries', [AdminInquiryController::class, 'index'])
             ->middleware('permission:inquiries,view')

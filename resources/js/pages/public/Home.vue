@@ -130,7 +130,7 @@ const handleImageError = (event) => {
             <div class="max-w-7xl mx-auto px-12 py-20 grid grid-cols-12 gap-gutter-xl items-center">
                 <div class="col-span-12 lg:col-span-7 flex flex-col gap-gutter-lg">
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                        {{ siteSettings.studio_tagline || 'One Stop Creative & Digital Solutions' }}
+                        {{ siteSettings.studio_title || 'Raffaw Studio' }}
                     </span>
                     <h1 class="font-display text-display-lg text-on-surface text-balance">
                         Solusi Kreatif dan Digital dalam Satu Studio Terpadu.

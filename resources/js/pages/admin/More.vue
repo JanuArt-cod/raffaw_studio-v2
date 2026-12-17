@@ -111,6 +111,14 @@ const moduleGroups = computed(() => {
                     implemented: true,
                     permission: 'digital_products.view',
                 },
+                {
+                    title: 'Blog & Artikel',
+                    subtitle: 'Artikel SEO & slot iklan produk/layanan',
+                    icon: 'article',
+                    href: '/admin/blog',
+                    implemented: true,
+                    permission: 'blog.view',
+                },
             ],
         },
         {
