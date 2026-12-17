@@ -49,6 +49,7 @@ class Service extends Model
         'show_drive_link_field',
         'sort_order',
         'is_active',
+        'is_featured',
     ];
 
     protected function casts(): array
@@ -58,6 +59,7 @@ class Service extends Model
             'show_drive_link_field' => 'boolean',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 
@@ -136,6 +138,9 @@ class Service extends Model
             default => $formattedAmount,
         };
     }
-
+    public function scopeFeatured(Builder $query): Builder
+    {
+        return $query->where('is_featured', true);
+    }
     
 }

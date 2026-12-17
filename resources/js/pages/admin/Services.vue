@@ -80,6 +80,7 @@ const currentServiceId = ref(props.selectedServiceId ?? props.services[0]?.id ??
 const showCreateModal = ref(false);
 const showAddFieldForm = ref(false);
 const editingFieldId = ref(null);
+const togglingFeaturedId = ref(null);
 
 const getDefaultCategoryId = () => {
     const preferred =
@@ -172,6 +173,9 @@ const filteredServices = computed(() => {
 });
 
 const activeCount = computed(() => props.services.filter((item) => item.is_active).length);
+const featuredCount = computed(
+    () => props.services.filter((item) => item.is_active && item.is_featured).length
+);
 const inactiveCount = computed(() => props.services.filter((item) => !item.is_active).length);
 
 const selectedService = computed(() => {
@@ -208,6 +212,7 @@ const editServiceForm = useForm({
     price_amount: selectedService.value?.price_amount ?? '',
     target_audiences: [...(selectedService.value?.target_audiences ?? [])],
     show_drive_link_field: selectedService.value?.show_drive_link_field ?? true,
+    is_featured: selectedService.value?.is_featured ?? false,
     is_active: selectedService.value?.is_active ?? true,
 });
 
@@ -225,6 +230,7 @@ const syncEditServiceForm = (service) => {
     editServiceForm.price_amount = service.price_amount ?? '';
     editServiceForm.target_audiences = [...(service.target_audiences ?? [])];
     editServiceForm.show_drive_link_field = Boolean(service.show_drive_link_field);
+    editServiceForm.is_featured = Boolean(service.is_featured);
     editServiceForm.is_active = Boolean(service.is_active);
 };
 
@@ -284,6 +290,33 @@ const toggleServiceStatus = () => {
     );
 };
 
+const toggleServiceFeatured = () => {
+    if (
+        !selectedService.value ||
+        !canUpdate.value ||
+        togglingFeaturedId.value === selectedService.value.id
+    ) {
+        return;
+    }
+
+    const serviceId = selectedService.value.id;
+    togglingFeaturedId.value = serviceId;
+
+    router.patch(
+        `/admin/services/${serviceId}/toggle-featured`,
+        {},
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                editServiceForm.is_featured = Boolean(selectedService.value?.is_featured);
+            },
+            onFinish: () => {
+                togglingFeaturedId.value = null;
+            },
+        }
+    );
+};
+
 // --- Create Service Form ---
 const createServiceForm = useForm({
     category_id: getDefaultCategoryId(),
@@ -294,6 +327,7 @@ const createServiceForm = useForm({
     price_amount: '',
     target_audiences: ['UMKM', 'Perusahaan'],
     show_drive_link_field: true,
+    is_featured: false,
     is_active: true,
 });
 
@@ -307,6 +341,7 @@ const openCreateModal = () => {
     createServiceForm.category_id = getDefaultCategoryId();
     createServiceForm.target_audiences = ['UMKM', 'Perusahaan'];
     createServiceForm.show_drive_link_field = true;
+    createServiceForm.is_featured = false;
     createServiceForm.is_active = true;
     showCreateModal.value = true;
 };
@@ -728,10 +763,10 @@ const toggleCategoryActive = (category) => {
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Left: Service List (4 cols) -->
                 <section class="lg:col-span-4 bg-surface border border-border rounded-sm overflow-hidden">
-                    <div class="px-4 py-3 border-b border-border bg-surface-container flex items-center justify-between">
+                    <div class="px-4 py-3 border-b border-border bg-surface-container flex items-center justify-between gap-2">
                         <span class="font-label text-label-md text-on-surface">Daftar Layanan</span>
                         <span class="font-mono text-mono-sm text-muted tabular-nums">
-                            {{ activeCount }} Aktif • {{ inactiveCount }} Nonaktif
+                            {{ activeCount }} Aktif • {{ featuredCount }} Unggulan • {{ inactiveCount }} Nonaktif
                         </span>
                     </div>
 
@@ -762,18 +797,27 @@ const toggleCategoryActive = (category) => {
                                 >
                                     {{ service.code }}
                                 </span>
-                                <span
-                                    v-if="service.is_active"
-                                    class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm"
-                                >
-                                    Aktif
-                                </span>
-                                <span
-                                    v-else
-                                    class="px-2 py-0.5 border border-border border-dashed bg-surface-container rounded-xs font-label text-label-sm text-muted"
-                                >
-                                    Nonaktif
-                                </span>
+                                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                    <span
+                                        v-if="service.is_featured"
+                                        class="inline-flex items-center gap-0.5 px-2 py-0.5 border border-deep-black bg-surface text-on-surface rounded-xs font-label text-label-sm"
+                                    >
+                                        <span class="material-symbols-outlined text-[12px]" aria-hidden="true">star</span>
+                                        <span>Unggulan</span>
+                                    </span>
+                                    <span
+                                        v-if="service.is_active"
+                                        class="px-2 py-0.5 bg-surface-inverse text-on-surface-inverse rounded-xs font-label text-label-sm"
+                                    >
+                                        Aktif
+                                    </span>
+                                    <span
+                                        v-else
+                                        class="px-2 py-0.5 border border-border border-dashed bg-surface-container rounded-xs font-label text-label-sm text-muted"
+                                    >
+                                        Nonaktif
+                                    </span>
+                                </div>
                             </div>
 
                             <p
@@ -822,13 +866,42 @@ const toggleCategoryActive = (category) => {
                                     >
                                         Nonaktif di Katalog Publik
                                     </span>
+                                    <span
+                                        v-if="selectedService.is_featured"
+                                        class="inline-flex items-center gap-0.5 px-2 py-0.5 border border-deep-black bg-surface text-on-surface rounded-xs font-label text-label-sm"
+                                    >
+                                        <span class="material-symbols-outlined text-[12px]" aria-hidden="true">star</span>
+                                        <span>Unggulan di Beranda</span>
+                                    </span>
                                 </div>
                                 <h2 class="font-headline text-headline-sm lg:text-headline-md text-on-surface">
                                     {{ selectedService.name }}
                                 </h2>
                             </div>
 
-                            <div v-if="canUpdate" class="flex items-center gap-2">
+                            <div v-if="canUpdate" class="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    :disabled="togglingFeaturedId === selectedService.id"
+                                    class="inline-flex items-center gap-1.5 rounded-sm px-3 py-2 font-label text-label-md border transition-colors duration-state-change disabled:opacity-60"
+                                    :class="
+                                        selectedService.is_featured
+                                            ? 'border-deep-black bg-surface-inverse text-on-surface-inverse hover:bg-secondary'
+                                            : 'border-outline bg-surface text-on-surface hover:bg-surface-container'
+                                    "
+                                    @click="toggleServiceFeatured"
+                                >
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">star</span>
+                                    <span>
+                                        {{
+                                            togglingFeaturedId === selectedService.id
+                                                ? 'Memproses...'
+                                                : selectedService.is_featured
+                                                    ? 'Lepas Unggulan'
+                                                    : 'Unggulkan'
+                                        }}
+                                    </span>
+                                </button>
                                 <button
                                     type="button"
                                     class="inline-flex items-center gap-1.5 border border-outline bg-surface text-on-surface rounded-sm px-3 py-2 font-label text-label-md hover:bg-surface-container"
@@ -991,7 +1064,7 @@ const toggleCategoryActive = (category) => {
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-border">
+                        <div class="pt-2 border-t border-border flex flex-col gap-2">
                             <label class="inline-flex items-center gap-2 font-label text-label-md text-on-surface">
                                 <input
                                     v-model="editServiceForm.show_drive_link_field"
@@ -1001,6 +1074,18 @@ const toggleCategoryActive = (category) => {
                                 >
                                 <span>Tampilkan kolom tautan Google Drive materi klien pada formulir pengajuan layanan ini</span>
                             </label>
+                            <label class="inline-flex items-center gap-2 font-label text-label-md text-on-surface">
+                                <input
+                                    v-model="editServiceForm.is_featured"
+                                    type="checkbox"
+                                    :disabled="!canUpdate"
+                                    class="rounded-xs border-outline text-primary focus:ring-primary"
+                                >
+                                <span>Tampilkan di Layanan Unggulan (Beranda)</span>
+                            </label>
+                            <p class="font-body text-body-sm text-muted">
+                                Beranda menampilkan 3 layanan aktif. Jika unggulan aktif kurang dari 3, slot sisa diisi acak otomatis; jika lebih dari 3, dipilih 3 secara acak.
+                            </p>
                         </div>
                     </form>
 
@@ -1531,6 +1616,14 @@ const toggleCategoryActive = (category) => {
                             class="rounded-xs border-outline text-primary focus:ring-primary"
                         >
                         <span>Aktifkan langsung di katalog publik</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 font-label text-label-md text-on-surface">
+                        <input
+                            v-model="createServiceForm.is_featured"
+                            type="checkbox"
+                            class="rounded-xs border-outline text-primary focus:ring-primary"
+                        >
+                        <span>Tandai sebagai Layanan Unggulan di Beranda</span>
                     </label>
                 </div>
 

@@ -12,6 +12,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    featuredServices: {
+        type: Array,
+        default: () => [],
+    },
     featuredPortfolios: {
         type: Array,
         default: () => [],
@@ -36,23 +40,6 @@ const pillarIcons = {
 const totalActiveServices = computed(() =>
     props.serviceCategories.reduce((sum, cat) => sum + (cat.services?.length ?? 0), 0)
 );
-
-const featuredServices = computed(() => {
-    const list = [];
-    for (const category of props.serviceCategories) {
-        for (const service of category.services ?? []) {
-            list.push({
-                ...service,
-                category_name: category.name,
-            });
-            if (list.length >= 3) {
-                return list;
-            }
-        }
-    }
-
-    return list;
-});
 
 const pricingBadgeClass = (mode) => {
     if (mode === 'fixed') {
@@ -118,6 +105,7 @@ const handleImageError = (event) => {
     <PublicMobileLayout v-if="isMobileLayout">
         <PublicMobileHome
             :service-categories="serviceCategories"
+            :featured-services="featuredServices"
             :featured-portfolios="featuredPortfolios"
             :featured-digital-products="featuredDigitalProducts"
         />
@@ -306,7 +294,7 @@ const handleImageError = (event) => {
                                     {{ service.pricing_mode_label }}
                                 </span>
                             </header>
-                            <p class="font-body text-body-sm text-secondary line-clamp-2">
+                            <p v-if="service.short_description" class="font-body text-body-sm text-secondary line-clamp-2">
                                 {{ service.short_description }}
                             </p>
                             <div class="pt-gutter-sm">

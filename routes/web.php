@@ -145,6 +145,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('permission:services,update')
             ->name('services.fields.destroy');
 
+        Route::patch('/services/{service}/toggle-featured', [AdminServiceController::class, 'toggleFeatured'])
+            ->middleware('permission:services,update')
+            ->name('services.toggle-featured');
+
         Route::get('/workflows', [AdminServiceWorkflowController::class, 'index'])
             ->middleware('permission:workflows,view')
             ->name('workflows.index');

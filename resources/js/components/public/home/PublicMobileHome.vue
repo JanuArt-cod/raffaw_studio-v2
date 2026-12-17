@@ -3,8 +3,12 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import TikTokShowcase from '../shared/TikTokShowcase.vue';
 
-const props = defineProps({
+defineProps({
     serviceCategories: {
+        type: Array,
+        default: () => [],
+    },
+    featuredServices: {
         type: Array,
         default: () => [],
     },
@@ -27,23 +31,6 @@ const pillarIcons = {
     'pengelolaan-sistem': 'dns',
     'pengembangan-sistem': 'terminal',
 };
-
-const featuredServices = computed(() => {
-    const list = [];
-    for (const category of props.serviceCategories) {
-        for (const service of category.services ?? []) {
-            list.push({
-                ...service,
-                category_name: category.name,
-            });
-            if (list.length >= 3) {
-                return list;
-            }
-        }
-    }
-
-    return list;
-});
 
 const workflowSteps = [
     { step: '01', title: 'Ajukan Kebutuhan', desc: 'Pilih satu layanan dan isi spesifikasi singkat.' },

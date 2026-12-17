@@ -29,6 +29,7 @@ class AdminServiceController extends Controller
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'description' => $category->description,
+                'sort_order' => (int) $category->sort_order,
                 'is_active' => (bool) $category->is_active,
                 'services_count' => (int) $category->services_count,
             ])
@@ -61,6 +62,7 @@ class AdminServiceController extends Controller
                     'show_drive_link_field' => (bool) $service->show_drive_link_field,
                     'sort_order' => (int) $service->sort_order,
                     'is_active' => (bool) $service->is_active,
+                    'is_featured' => (bool) $service->is_featured,
                     'form_fields' => $service->formFields->map(fn (ServiceFormField $field): array => [
                         'id' => $field->id,
                         'label' => $field->label,
@@ -117,6 +119,7 @@ class AdminServiceController extends Controller
                 'show_drive_link_field' => (bool) ($validated['show_drive_link_field'] ?? true),
                 'sort_order' => $nextSortOrder,
                 'is_active' => (bool) ($validated['is_active'] ?? true),
+                'is_featured' => (bool) ($validated['is_featured'] ?? false),
             ]);
 
             ServicePricing::create([
@@ -153,6 +156,7 @@ class AdminServiceController extends Controller
                 'target_audiences' => $this->normalizeAudiences($validated['target_audiences'] ?? []),
                 'show_drive_link_field' => (bool) ($validated['show_drive_link_field'] ?? true),
                 'is_active' => (bool) ($validated['is_active'] ?? $service->is_active),
+                'is_featured' => (bool) ($validated['is_featured'] ?? $service->is_featured),
             ]);
 
             $amount = $this->resolveStoredAmount($validated['pricing_mode'], $validated['price_amount'] ?? null);
@@ -193,96 +197,22 @@ class AdminServiceController extends Controller
             ->with('status', "Layanan {$service->code} berhasil {$label}.");
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function validateService(Request $request, ?int $ignoreServiceId = null): array
+    public function toggleFeatured(Service $service): RedirectResponse
     {
-        $requiresAmount = in_array(
-            $request->input('pricing_mode'),
-            [Service::PRICING_FIXED, Service::PRICING_STARTING_FROM],
-            true
-        );
+        $nextFeatured = ! $service->is_featured;
 
-        return $request->validate([
-            'category_id' => ['required', 'integer', 'exists:service_categories,id'],
-            'code' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::unique('services', 'code')->ignore($ignoreServiceId),
-            ],
-            'name' => ['required', 'string', 'max:160'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'pricing_mode' => ['required', 'string', Rule::in(Service::PRICING_MODES)],
-            'price_amount' => [
-                Rule::requiredIf($requiresAmount),
-                'nullable',
-                'integer',
-                'min:0',
-                'max:999999999999',
-            ],
-            'target_audiences' => ['nullable', 'array'],
-            'target_audiences.*' => ['string', Rule::in(Service::TARGET_AUDIENCE_OPTIONS)],
-            'show_drive_link_field' => ['sometimes', 'boolean'],
-            'is_active' => ['sometimes', 'boolean'],
-        ], [
-            'category_id.required' => 'Kategori layanan wajib dipilih.',
-            'category_id.exists' => 'Kategori layanan tidak ditemukan.',
-            'code.required' => 'Kode layanan wajib diisi.',
-            'code.unique' => 'Kode layanan sudah digunakan oleh layanan lain.',
-            'name.required' => 'Nama layanan wajib diisi.',
-            'pricing_mode.required' => 'Format harga layanan wajib dipilih.',
-            'pricing_mode.in' => 'Format harga layanan tidak valid.',
-            'price_amount.required' => 'Nominal acuan wajib diisi untuk format harga tetap atau mulai dari.',
-            'price_amount.integer' => 'Nominal acuan harus berupa angka bulat Rupiah.',
-            'price_amount.min' => 'Nominal acuan tidak boleh bernilai negatif.',
+        $service->update([
+            'is_featured' => $nextFeatured,
         ]);
+
+        $label = $nextFeatured
+            ? 'ditandai sebagai layanan unggulan di beranda'
+            : 'dilepas dari daftar layanan unggulan';
+
+        return redirect()
+            ->route('admin.services.index', ['service' => $service->id])
+            ->with('status', "Layanan {$service->code} berhasil {$label}.");
     }
-
-    private function resolveStoredAmount(string $pricingMode, mixed $rawAmount): ?int
-    {
-        if (! in_array($pricingMode, [Service::PRICING_FIXED, Service::PRICING_STARTING_FROM], true)) {
-            return null;
-        }
-
-        return $rawAmount !== null && $rawAmount !== '' ? (int) $rawAmount : null;
-    }
-
-    /**
-     * @param  array<int, string>  $audiences
-     * @return list<string>
-     */
-    private function normalizeAudiences(array $audiences): array
-    {
-        return array_values(array_intersect(Service::TARGET_AUDIENCE_OPTIONS, array_unique($audiences)));
-    }
-
-    private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
-    {
-        $base = Str::slug($name);
-        if ($base === '') {
-            $base = 'layanan';
-        }
-
-        $slug = $base;
-        $counter = 2;
-
-        while (
-            Service::query()
-                ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
-                ->where('slug', $slug)
-                ->exists()
-        ) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
-    }
-
-    // Di dalam index(), tambahkan 'sort_order' pada map $categories:
-    // 'sort_order' => (int) $category->sort_order,
 
     public function storeCategory(Request $request): RedirectResponse
     {
@@ -345,6 +275,95 @@ class AdminServiceController extends Controller
         ]);
 
         return back()->with('status', "Kategori bisnis \"{$category->name}\" berhasil diperbarui.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateService(Request $request, ?int $ignoreServiceId = null): array
+    {
+        $requiresAmount = in_array(
+            $request->input('pricing_mode'),
+            [Service::PRICING_FIXED, Service::PRICING_STARTING_FROM],
+            true
+        );
+
+        return $request->validate([
+            'category_id' => ['required', 'integer', 'exists:service_categories,id'],
+            'code' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('services', 'code')->ignore($ignoreServiceId),
+            ],
+            'name' => ['required', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'pricing_mode' => ['required', 'string', Rule::in(Service::PRICING_MODES)],
+            'price_amount' => [
+                Rule::requiredIf($requiresAmount),
+                'nullable',
+                'integer',
+                'min:0',
+                'max:999999999999',
+            ],
+            'target_audiences' => ['nullable', 'array'],
+            'target_audiences.*' => ['string', Rule::in(Service::TARGET_AUDIENCE_OPTIONS)],
+            'show_drive_link_field' => ['sometimes', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
+        ], [
+            'category_id.required' => 'Kategori layanan wajib dipilih.',
+            'category_id.exists' => 'Kategori layanan tidak ditemukan.',
+            'code.required' => 'Kode layanan wajib diisi.',
+            'code.unique' => 'Kode layanan sudah digunakan oleh layanan lain.',
+            'name.required' => 'Nama layanan wajib diisi.',
+            'pricing_mode.required' => 'Format harga layanan wajib dipilih.',
+            'pricing_mode.in' => 'Format harga layanan tidak valid.',
+            'price_amount.required' => 'Nominal acuan wajib diisi untuk format harga tetap atau mulai dari.',
+            'price_amount.integer' => 'Nominal acuan harus berupa angka bulat Rupiah.',
+            'price_amount.min' => 'Nominal acuan tidak boleh bernilai negatif.',
+        ]);
+    }
+
+    private function resolveStoredAmount(string $pricingMode, mixed $rawAmount): ?int
+    {
+        if (! in_array($pricingMode, [Service::PRICING_FIXED, Service::PRICING_STARTING_FROM], true)) {
+            return null;
+        }
+
+        return $rawAmount !== null && $rawAmount !== '' ? (int) $rawAmount : null;
+    }
+
+    /**
+     * @param  array<int, string>  $audiences
+     * @return list<string>
+     */
+    private function normalizeAudiences(array $audiences): array
+    {
+        return array_values(array_intersect(Service::TARGET_AUDIENCE_OPTIONS, array_unique($audiences)));
+    }
+
+    private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name);
+        if ($base === '') {
+            $base = 'layanan';
+        }
+
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            Service::query()
+                ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
+                ->where('slug', $slug)
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 
     private function generateUniqueCategorySlug(string $name, ?int $ignoreId = null): string
