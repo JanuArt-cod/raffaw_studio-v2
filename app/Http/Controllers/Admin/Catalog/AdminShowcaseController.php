@@ -33,6 +33,11 @@ class AdminShowcaseController extends Controller
                 'category' => $item->category,
                 'client_type' => $item->client_type ?? '',
                 'description' => $item->description ?? '',
+                'live_url' => $item->live_url ?? '',
+                'safe_live_url' => $item->safe_live_url,
+                'live_domain' => $item->live_domain,
+                'live_status' => $item->live_status ?? PortfolioItem::LIVE_STATUS_NONE,
+                'live_status_label' => $item->live_status_label,
                 'project_year' => $item->project_year,
                 'sort_order' => (int) $item->sort_order,
                 'is_featured' => (bool) $item->is_featured,
@@ -89,30 +94,21 @@ class AdminShowcaseController extends Controller
                 'Desain Grafis',
                 'Percetakan',
             ],
+            'portfolioLiveStatuses' => [
+                ['value' => PortfolioItem::LIVE_STATUS_NONE, 'label' => 'Tidak Ada / Karya Non-Web'],
+                ['value' => PortfolioItem::LIVE_STATUS_LIVE, 'label' => 'Live Website Klien'],
+                ['value' => PortfolioItem::LIVE_STATUS_DEMO, 'label' => 'Live Demo Studio'],
+                ['value' => PortfolioItem::LIVE_STATUS_INTERNAL, 'label' => 'Sistem Internal / Privat'],
+            ],
         ]);
     }
 
     public function storePortfolio(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'category' => ['required', 'string', 'max:100'],
-            'client_type' => ['nullable', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'project_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'sort_order' => ['nullable', 'integer', 'min:1', 'max:9999'],
-            'is_featured' => ['nullable', 'boolean'],
-            'is_published' => ['nullable', 'boolean'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-        ], [
-            'title.required' => 'Judul karya portofolio wajib diisi.',
-            'category.required' => 'Kategori portofolio wajib dipilih.',
-            'cover_image.image' => 'Berkas sampul harus berupa gambar yang valid.',
-            'cover_image.mimes' => 'Format gambar yang didukung: JPG, PNG, atau WEBP.',
-            'cover_image.max' => 'Ukuran gambar maksimal 5 MB.',
-        ]);
+        $validated = $this->validatePortfolio($request);
+        $liveFields = $this->normalizeLiveWebsiteFields($request, $validated);
 
-        DB::transaction(function () use ($request, $validated): void {
+        DB::transaction(function () use ($request, $validated, $liveFields): void {
             $nextSort = (int) ($validated['sort_order'] ?? ((int) PortfolioItem::query()->max('sort_order') + 1));
 
             $portfolio = PortfolioItem::create([
@@ -125,6 +121,8 @@ class AdminShowcaseController extends Controller
                 'description' => isset($validated['description']) && trim((string) $validated['description']) !== ''
                     ? trim((string) $validated['description'])
                     : null,
+                'live_url' => $liveFields['live_url'],
+                'live_status' => $liveFields['live_status'],
                 'project_year' => $validated['project_year'] ?? (int) now()->year,
                 'sort_order' => max(1, $nextSort),
                 'is_featured' => (bool) ($validated['is_featured'] ?? false),
@@ -149,25 +147,10 @@ class AdminShowcaseController extends Controller
 
     public function updatePortfolio(Request $request, PortfolioItem $portfolio): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'category' => ['required', 'string', 'max:100'],
-            'client_type' => ['nullable', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'project_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'sort_order' => ['nullable', 'integer', 'min:1', 'max:9999'],
-            'is_featured' => ['nullable', 'boolean'],
-            'is_published' => ['nullable', 'boolean'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-        ], [
-            'title.required' => 'Judul karya portofolio wajib diisi.',
-            'category.required' => 'Kategori portofolio wajib dipilih.',
-            'cover_image.image' => 'Berkas sampul harus berupa gambar yang valid.',
-            'cover_image.mimes' => 'Format gambar yang didukung: JPG, PNG, atau WEBP.',
-            'cover_image.max' => 'Ukuran gambar maksimal 5 MB.',
-        ]);
+        $validated = $this->validatePortfolio($request);
+        $liveFields = $this->normalizeLiveWebsiteFields($request, $validated);
 
-        DB::transaction(function () use ($request, $portfolio, $validated): void {
+        DB::transaction(function () use ($request, $portfolio, $validated, $liveFields): void {
             $newTitle = trim($validated['title']);
             $slug = $portfolio->title !== $newTitle
                 ? $this->generateUniquePortfolioSlug($newTitle, $portfolio->id)
@@ -183,6 +166,8 @@ class AdminShowcaseController extends Controller
                 'description' => isset($validated['description']) && trim((string) $validated['description']) !== ''
                     ? trim((string) $validated['description'])
                     : null,
+                'live_url' => $liveFields['live_url'],
+                'live_status' => $liveFields['live_status'],
                 'project_year' => $validated['project_year'] ?? $portfolio->project_year,
                 'sort_order' => max(1, (int) ($validated['sort_order'] ?? $portfolio->sort_order)),
                 'is_featured' => (bool) ($validated['is_featured'] ?? false),
@@ -417,6 +402,72 @@ class AdminShowcaseController extends Controller
         return redirect()
             ->route('admin.digital-products.index')
             ->with('status', "Produk digital \"{$name}\" berhasil dihapus.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePortfolio(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'category' => ['required', 'string', 'max:100'],
+            'client_type' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'live_status' => ['nullable', 'string', Rule::in(PortfolioItem::LIVE_STATUSES)],
+            'live_url' => [
+                'nullable',
+                'required_if:live_status,' . PortfolioItem::LIVE_STATUS_LIVE . ',' . PortfolioItem::LIVE_STATUS_DEMO,
+                'url:http,https',
+                'max:500',
+            ],
+            'project_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'sort_order' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_published' => ['nullable', 'boolean'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'title.required' => 'Judul karya portofolio wajib diisi.',
+            'category.required' => 'Kategori portofolio wajib dipilih.',
+            'live_status.in' => 'Status website live tidak valid.',
+            'live_url.required_if' => 'Tautan website wajib diisi untuk status Live Website Klien atau Live Demo Studio.',
+            'live_url.url' => 'Tautan website harus menggunakan URL http:// atau https:// yang valid.',
+            'live_url.max' => 'Tautan website maksimal 500 karakter.',
+            'cover_image.image' => 'Berkas sampul harus berupa gambar yang valid.',
+            'cover_image.mimes' => 'Format gambar yang didukung: JPG, PNG, atau WEBP.',
+            'cover_image.max' => 'Ukuran gambar maksimal 5 MB.',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{live_status: string, live_url: ?string}
+     */
+    private function normalizeLiveWebsiteFields(Request $request, array $validated): array
+    {
+        $url = isset($validated['live_url']) && trim((string) $validated['live_url']) !== ''
+            ? trim((string) $validated['live_url'])
+            : null;
+
+        $status = isset($validated['live_status']) && trim((string) $validated['live_status']) !== ''
+            ? trim((string) $validated['live_status'])
+            : PortfolioItem::LIVE_STATUS_NONE;
+
+        if (! $request->filled('live_status') && $url !== null) {
+            $status = PortfolioItem::LIVE_STATUS_LIVE;
+        }
+
+        if (in_array($status, [PortfolioItem::LIVE_STATUS_NONE, PortfolioItem::LIVE_STATUS_INTERNAL], true)) {
+            return [
+                'live_status' => $status,
+                'live_url' => null,
+            ];
+        }
+
+        return [
+            'live_status' => $status,
+            'live_url' => $url,
+        ];
     }
 
     /**

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useViewportLayout } from '../../composables/useViewportLayout';
 import PublicDesktopLayout from '../../layouts/public/PublicDesktopLayout.vue';
@@ -20,6 +20,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    liveWebsites: {
+        type: Array,
+        default: () => [],
+    },
     featuredDigitalProducts: {
         type: Array,
         default: () => [],
@@ -29,6 +33,7 @@ const props = defineProps({
 const { isMobileLayout } = useViewportLayout(1024);
 const page = usePage();
 const siteSettings = computed(() => page.props.siteSettings ?? {});
+const failedImages = ref({});
 
 const pillarIcons = {
     percetakan: 'print',
@@ -40,6 +45,26 @@ const pillarIcons = {
 const totalActiveServices = computed(() =>
     props.serviceCategories.reduce((sum, cat) => sum + (cat.services?.length ?? 0), 0)
 );
+
+const displayedPortfolios = computed(() => props.featuredPortfolios.slice(0, 3));
+
+const isExternalLive = (item) =>
+    Boolean(item?.safe_live_url) &&
+    (item?.live_status === 'live' || item?.live_status === 'demo');
+
+const liveStatusBadgeClass = (status) => {
+    if (status === 'live') {
+        return 'bg-pure-black text-pure-white border border-pure-black';
+    }
+    if (status === 'demo') {
+        return 'bg-surface text-on-surface border border-deep-black';
+    }
+    if (status === 'internal') {
+        return 'bg-surface-container text-secondary border border-dashed border-outline';
+    }
+
+    return 'bg-surface text-muted border border-border';
+};
 
 const pricingBadgeClass = (mode) => {
     if (mode === 'fixed') {
@@ -93,9 +118,14 @@ const workflowSteps = [
     },
 ];
 
-const handleImageError = (event) => {
-    event.target.style.display = 'none';
+const markImageFailed = (key) => {
+    failedImages.value = {
+        ...failedImages.value,
+        [key]: true,
+    };
 };
+
+const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
 </script>
 
 <template>
@@ -156,7 +186,7 @@ const handleImageError = (event) => {
                         </div>
                         <div>
                             <p class="font-headline text-headline-sm text-on-surface tabular-nums">
-                                {{ featuredPortfolios.length }} Karya
+                                {{ displayedPortfolios.length }} Karya
                             </p>
                             <p class="font-body text-body-sm text-muted">Portofolio</p>
                         </div>
@@ -323,8 +353,8 @@ const handleImageError = (event) => {
             </div>
         </section>
 
-        <!-- 4. FEATURED PORTFOLIO (ENHANCED EDITORIAL IMAGE HOVER) -->
-        <section v-if="featuredPortfolios.length > 0" class="border-b border-border bg-surface-container">
+        <!-- 4. FEATURED PORTFOLIO (GRID RAPI MAKS 3 KARTU + MINI BROWSER FRAME OPSIONAL) -->
+        <section v-if="displayedPortfolios.length > 0" class="border-b border-border bg-surface-container">
             <div class="max-w-7xl mx-auto px-12 py-20">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-12">
                     <div>
@@ -345,43 +375,202 @@ const handleImageError = (event) => {
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-                    <Link
-                        v-for="item in featuredPortfolios"
+                    <article
+                        v-for="item in displayedPortfolios"
                         :key="item.id"
-                        href="/portofolio"
-                        class="group raffaw-card-hover raffaw-stagger-item bg-surface border border-border rounded-sm overflow-hidden flex flex-col"
+                        class="group raffaw-card-hover raffaw-stagger-item bg-surface border border-border rounded-sm overflow-hidden flex flex-col justify-between"
                     >
-                        <div class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center">
-                            <img
-                                v-if="item.cover_url"
-                                :src="item.cover_url"
-                                :alt="item.title"
-                                class="w-full h-full object-cover grayscale"
-                                @error="handleImageError"
+                        <div>
+                            <!-- Mini Browser Header bila berstatus Live / Live Demo -->
+                            <div
+                                v-if="isExternalLive(item)"
+                                class="px-3 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
                             >
-                            <span v-else class="font-mono text-mono-sm text-muted uppercase">
-                                {{ item.category }}
-                            </span>
-                            <span
-                                v-if="item.cover_url"
-                                class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-pure-black" />
+                                        <span class="w-1.5 h-1.5 rounded-full bg-pure-black/45" />
+                                        <span class="w-1.5 h-1.5 rounded-full border border-outline" />
+                                    </span>
+                                    <span class="font-mono text-[11px] text-secondary truncate ml-1">
+                                        {{ item.live_domain || 'website-aktif' }}
+                                    </span>
+                                </div>
+                                <span
+                                    class="px-1.5 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                    :class="liveStatusBadgeClass(item.live_status)"
+                                >
+                                    {{ item.live_status_label }}
+                                </span>
+                            </div>
+
+                            <Link
+                                href="/portofolio"
+                                class="block raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center"
                             >
-                                <span>Detail</span>
-                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span>
-                            </span>
-                        </div>
-                        <div class="p-gutter-lg flex flex-col gap-gutter-xs flex-1 justify-between">
-                            <div>
+                                <img
+                                    v-if="hasValidImage(item.cover_url, `portfolio-${item.id}`)"
+                                    :src="item.cover_url"
+                                    :alt="item.title"
+                                    :class="[
+                                        'w-full h-full object-cover grayscale',
+                                        isExternalLive(item) ? 'object-top' : '',
+                                    ]"
+                                    @error="markImageFailed(`portfolio-${item.id}`)"
+                                >
+                                <div v-else class="flex flex-col items-center justify-center gap-1.5 text-muted p-4 text-center">
+                                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
+                                        {{ isExternalLive(item) ? 'language' : 'photo_library' }}
+                                    </span>
+                                    <span class="font-mono text-mono-sm uppercase">
+                                        {{ item.live_domain || item.category }}
+                                    </span>
+                                </div>
+
+                                <span
+                                    v-if="!isExternalLive(item) && item.live_status === 'internal'"
+                                    class="absolute top-3 right-3 px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider"
+                                    :class="liveStatusBadgeClass('internal')"
+                                >
+                                    {{ item.live_status_label || 'Sistem Internal' }}
+                                </span>
+
+                                <span
+                                    v-if="hasValidImage(item.cover_url, `portfolio-${item.id}`)"
+                                    class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
+                                >
+                                    <span>Detail</span>
+                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span>
+                                </span>
+                            </Link>
+
+                            <div class="p-gutter-lg flex flex-col gap-gutter-xs">
                                 <span class="font-mono text-mono-sm text-muted">
                                     {{ item.category }}{{ item.client_segment ? ` • ${item.client_segment}` : '' }}
                                 </span>
-                                <h3 class="font-title text-title-lg text-on-surface mt-1">{{ item.title }}</h3>
+                                <Link href="/portofolio" class="hover:underline">
+                                    <h3 class="font-title text-title-lg text-on-surface mt-1">{{ item.title }}</h3>
+                                </Link>
+                                <p v-if="item.summary" class="font-body text-body-sm text-secondary mt-2 line-clamp-2">
+                                    {{ item.summary }}
+                                </p>
                             </div>
-                            <p v-if="item.summary" class="font-body text-body-sm text-secondary mt-2 line-clamp-2">
-                                {{ item.summary }}
-                            </p>
                         </div>
-                    </Link>
+
+                        <div class="px-gutter-lg py-gutter-md border-t border-border bg-surface flex items-center justify-between gap-2">
+                            <Link
+                                href="/portofolio"
+                                class="inline-flex items-center gap-1 font-label text-label-sm text-secondary hover:text-on-surface"
+                            >
+                                <span>Lihat Detail</span>
+                                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                            </Link>
+                            <a
+                                v-if="isExternalLive(item)"
+                                :href="item.safe_live_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change shrink-0"
+                            >
+                                <span>Kunjungi Website</span>
+                                <span class="material-symbols-outlined text-[14px] raffaw-icon-shift-diagonal" aria-hidden="true">open_in_new</span>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4B. LIVE WEBSITE & DEMO AKTIF (OTOMATIS TERSEMBUNYI JIKA KOSONG) -->
+        <section v-if="liveWebsites.length > 0" class="border-b border-border bg-surface">
+            <div class="max-w-7xl mx-auto px-12 py-20">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-12">
+                    <div>
+                        <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
+                            Live Showcase
+                        </span>
+                        <h2 class="font-headline text-headline-lg text-on-surface mt-2">
+                            Live Website &amp; Demo Aktif
+                        </h2>
+                    </div>
+                    <p class="font-body text-body-md text-secondary max-w-md">
+                        Website klien dan prototipe aktif yang dapat langsung dikunjungi dan ditinjau.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+                    <article
+                        v-for="site in liveWebsites"
+                        :key="`live-${site.id}`"
+                        class="group raffaw-card-hover bg-surface-container border border-deep-black rounded-sm overflow-hidden flex flex-col justify-between"
+                    >
+                        <div>
+                            <!-- Mini Browser Frame Header -->
+                            <div class="px-3.5 py-2.5 border-b border-border bg-surface flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                        <span class="w-2 h-2 rounded-full bg-pure-black" />
+                                        <span class="w-2 h-2 rounded-full bg-pure-black/40" />
+                                        <span class="w-2 h-2 rounded-full border border-outline" />
+                                    </span>
+                                    <span class="font-mono text-mono-sm text-on-surface truncate ml-1.5">
+                                        {{ site.live_domain || site.slug }}
+                                    </span>
+                                </div>
+                                <span
+                                    class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                    :class="liveStatusBadgeClass(site.live_status)"
+                                >
+                                    {{ site.live_status_label }}
+                                </span>
+                            </div>
+
+                            <!-- Website Preview Frame -->
+                            <a
+                                :href="site.safe_live_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="block raffaw-img-frame aspect-[16/10] border-b border-border bg-surface flex items-center justify-center"
+                            >
+                                <img
+                                    v-if="hasValidImage(site.cover_url, `live-${site.id}`)"
+                                    :src="site.cover_url"
+                                    :alt="`Pratinjau website ${site.title}`"
+                                    class="w-full h-full object-cover object-top grayscale"
+                                    @error="markImageFailed(`live-${site.id}`)"
+                                >
+                                <div v-else class="flex flex-col items-center justify-center gap-1.5 text-muted p-6 text-center">
+                                    <span class="material-symbols-outlined text-[28px]" aria-hidden="true">language</span>
+                                    <span class="font-mono text-mono-sm uppercase">{{ site.live_domain || site.category }}</span>
+                                </div>
+                            </a>
+
+                            <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                                <span class="font-mono text-mono-sm text-muted">
+                                    {{ site.category }}<template v-if="site.project_year"> • {{ site.project_year }}</template>
+                                </span>
+                                <h3 class="font-title text-title-lg text-on-surface mt-0.5">{{ site.title }}</h3>
+                                <p v-if="site.summary" class="font-body text-body-sm text-secondary mt-1 line-clamp-2">
+                                    {{ site.summary }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-gutter-lg py-gutter-md border-t border-border bg-surface flex items-center justify-between gap-3">
+                            <span class="font-mono text-label-sm text-muted truncate">
+                                {{ site.client_segment || site.live_domain }}
+                            </span>
+                            <a
+                                :href="site.safe_live_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change shrink-0"
+                            >
+                                <span>Kunjungi Website</span>
+                                <span class="material-symbols-outlined text-[14px] raffaw-icon-shift-diagonal" aria-hidden="true">open_in_new</span>
+                            </a>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -423,17 +612,17 @@ const handleImageError = (event) => {
                             <div>
                                 <div class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface flex items-center justify-center">
                                     <img
-                                        v-if="product.cover_url"
+                                        v-if="hasValidImage(product.cover_url, `product-${product.id}`)"
                                         :src="product.cover_url"
                                         :alt="product.name"
                                         class="w-full h-full object-cover grayscale"
-                                        @error="handleImageError"
+                                        @error="markImageFailed(`product-${product.id}`)"
                                     >
                                     <span v-else class="font-mono text-mono-sm text-muted uppercase">
                                         {{ product.code }}
                                     </span>
                                     <span
-                                        v-if="product.cover_url"
+                                        v-if="hasValidImage(product.cover_url, `product-${product.id}`)"
                                         class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
                                     >
                                         <span>{{ product.code }}</span>

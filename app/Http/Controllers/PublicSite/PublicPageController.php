@@ -95,7 +95,7 @@ class PublicPageController extends Controller
                 ->orderByDesc('is_featured')
                 ->orderBy('sort_order')
                 ->orderByDesc('id')
-                ->limit(4)
+                ->limit(3)
                 ->get()
                 ->map(fn (PortfolioItem $item): array => $this->transformPortfolio($item))
                 ->values()

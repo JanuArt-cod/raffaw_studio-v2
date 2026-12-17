@@ -24,9 +24,33 @@ const { isMobileLayout } = useViewportLayout(1024);
 
 const activeCategory = ref(props.selectedCategory || 'Semua');
 const searchQuery = ref('');
+const onlyLiveDemo = ref(false);
 const inspectedPortfolio = ref(null);
+const failedImages = ref({});
 
 const categoryTabs = computed(() => ['Semua', ...props.categories]);
+
+const isExternalLive = (item) =>
+    Boolean(item?.safe_live_url) &&
+    (item?.live_status === 'live' || item?.live_status === 'demo');
+
+const liveDemoCount = computed(
+    () => props.portfolios.filter((item) => isExternalLive(item)).length
+);
+
+const liveStatusBadgeClass = (status) => {
+    if (status === 'live') {
+        return 'bg-pure-black text-pure-white border border-pure-black';
+    }
+    if (status === 'demo') {
+        return 'bg-surface text-on-surface border border-deep-black';
+    }
+    if (status === 'internal') {
+        return 'bg-surface-container text-secondary border border-dashed border-outline';
+    }
+
+    return 'border border-border text-muted';
+};
 
 const filteredPortfolios = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
@@ -39,6 +63,10 @@ const filteredPortfolios = computed(() => {
             return false;
         }
 
+        if (onlyLiveDemo.value && !isExternalLive(item)) {
+            return false;
+        }
+
         if (!query) {
             return true;
         }
@@ -47,10 +75,27 @@ const filteredPortfolios = computed(() => {
             item.title.toLowerCase().includes(query) ||
             item.category.toLowerCase().includes(query) ||
             (item.client_type || '').toLowerCase().includes(query) ||
-            (item.description || '').toLowerCase().includes(query)
+            (item.description || '').toLowerCase().includes(query) ||
+            (item.live_domain || '').toLowerCase().includes(query) ||
+            (item.live_status_label || '').toLowerCase().includes(query)
         );
     });
 });
+
+const resetFilters = () => {
+    activeCategory.value = 'Semua';
+    searchQuery.value = '';
+    onlyLiveDemo.value = false;
+};
+
+const markImageFailed = (key) => {
+    failedImages.value = {
+        ...failedImages.value,
+        [key]: true,
+    };
+};
+
+const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
 </script>
 
 <template>
@@ -64,7 +109,7 @@ const filteredPortfolios = computed(() => {
             <section class="px-5 pt-6 pb-5 border-b border-border bg-surface flex flex-col gap-4">
                 <div class="flex flex-col gap-1.5">
                     <span class="font-mono text-mono-sm text-muted uppercase tracking-widest">
-                       Galeri 
+                        Galeri
                     </span>
                     <h1 class="font-display text-display-md-mobile text-on-surface">
                         Portofolio.
@@ -84,7 +129,7 @@ const filteredPortfolios = computed(() => {
                     <input
                         v-model="searchQuery"
                         type="search"
-                        placeholder="Cari proyek atau kategori..."
+                        placeholder="Cari proyek, domain, atau kategori..."
                         aria-label="Cari proyek portofolio"
                         class="w-full min-h-[44px] bg-surface-container text-on-surface placeholder:text-outline-variant border border-border rounded-sm pl-9 pr-3 py-2 font-body text-body-md focus:bg-surface focus:border-primary focus:outline-none"
                     >
@@ -111,44 +156,97 @@ const filteredPortfolios = computed(() => {
                     >
                         {{ cat === 'Semua' ? `Semua (${portfolios.length})` : cat }}
                     </button>
+
+                    <button
+                        v-if="liveDemoCount > 0"
+                        type="button"
+                        :aria-pressed="onlyLiveDemo"
+                        class="min-h-[36px] px-3.5 rounded-sm font-mono text-label-sm whitespace-nowrap inline-flex items-center gap-1.5 transition-colors duration-state-change shrink-0"
+                        :class="
+                            onlyLiveDemo
+                                ? 'bg-pure-black text-pure-white border border-pure-black'
+                                : 'bg-surface border border-deep-black text-on-surface'
+                        "
+                        @click="onlyLiveDemo = !onlyLiveDemo"
+                    >
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">language</span>
+                        <span>Live &amp; Demo ({{ liveDemoCount }})</span>
+                    </button>
                 </div>
             </section>
 
             <section class="px-5 py-7 border-b border-border bg-surface-container flex flex-col gap-4">
                 <div
                     v-if="filteredPortfolios.length === 0"
-                    class="bg-surface border border-dashed border-border rounded-sm p-8 text-center flex flex-col items-center gap-2"
+                    class="bg-surface border border-dashed border-border rounded-sm p-8 text-center flex flex-col items-center gap-3"
                 >
                     <span class="font-title text-title-md text-on-surface">Karya tidak ditemukan</span>
                     <p class="font-body text-body-sm text-muted">
                         Belum ada karya portofolio yang sesuai dengan filter pencarian saat ini.
                     </p>
+                    <button
+                        v-if="activeCategory !== 'Semua' || searchQuery || onlyLiveDemo"
+                        type="button"
+                        class="min-h-[40px] px-4 border border-deep-black rounded-sm bg-surface font-label text-label-sm text-on-surface"
+                        @click="resetFilters"
+                    >
+                        Tampilkan Semua Karya
+                    </button>
                 </div>
 
                 <article
                     v-for="item in filteredPortfolios"
                     :key="item.id"
                     class="group raffaw-card-hover bg-surface rounded-sm overflow-hidden flex flex-col"
-                    :class="item.is_featured ? 'border border-deep-black' : 'border border-border'"
+                    :class="item.is_featured || isExternalLive(item) ? 'border border-deep-black' : 'border border-border'"
                 >
+                    <!-- Mini Browser Frame Header -->
+                    <div
+                        v-if="isExternalLive(item)"
+                        class="px-3 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
+                    >
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                <span class="w-1.5 h-1.5 rounded-full bg-pure-black" />
+                                <span class="w-1.5 h-1.5 rounded-full bg-pure-black/45" />
+                                <span class="w-1.5 h-1.5 rounded-full border border-outline" />
+                            </span>
+                            <span class="font-mono text-[11px] text-secondary truncate ml-1">
+                                {{ item.live_domain || 'website-aktif' }}
+                            </span>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                            :class="liveStatusBadgeClass(item.live_status)"
+                        >
+                            {{ item.live_status_label }}
+                        </span>
+                    </div>
+
                     <div
                         class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
                         @click="inspectedPortfolio = item"
                     >
                         <img
-                            v-if="item.cover_url"
+                            v-if="hasValidImage(item.cover_url, `m-${item.id}`)"
                             :src="item.cover_url"
                             :alt="item.title"
-                            class="w-full h-full object-cover grayscale"
+                            :class="[
+                                'w-full h-full object-cover grayscale',
+                                isExternalLive(item) ? 'object-top' : '',
+                            ]"
+                            @error="markImageFailed(`m-${item.id}`)"
                         >
                         <div
                             v-else
                             class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-muted p-4 text-center"
                         >
                             <span class="material-symbols-outlined text-[28px]" aria-hidden="true">
-                                photo_library
+                                {{ isExternalLive(item) ? 'language' : 'photo_library' }}
                             </span>
-                            <span class="font-mono text-label-sm uppercase">{{ item.category }}</span>
+                            <span class="font-mono text-label-sm uppercase">
+                                {{ item.live_domain || item.category }}
+                            </span>
                         </div>
                     </div>
 
@@ -159,14 +257,22 @@ const filteredPortfolios = computed(() => {
                                 <template v-if="item.project_year"> • {{ item.project_year }}</template>
                             </span>
                             <span
-                                class="px-2 py-0.5 rounded-xs font-label text-label-sm"
+                                class="px-2 py-0.5 rounded-xs font-label text-label-sm shrink-0"
                                 :class="
-                                    item.is_featured
-                                        ? 'border border-deep-black text-on-surface'
-                                        : 'border border-border text-muted'
+                                    item.live_status === 'internal'
+                                        ? liveStatusBadgeClass('internal')
+                                        : item.is_featured
+                                            ? 'border border-deep-black text-on-surface'
+                                            : 'border border-border text-muted'
                                 "
                             >
-                                {{ item.is_featured ? 'Pilihan' : 'Karya Studio' }}
+                                {{
+                                    item.live_status === 'internal'
+                                        ? item.live_status_label || 'Sistem Internal'
+                                        : item.is_featured
+                                            ? 'Pilihan'
+                                            : 'Karya Studio'
+                                }}
                             </span>
                         </div>
 
@@ -178,20 +284,39 @@ const filteredPortfolios = computed(() => {
                             {{ item.description }}
                         </p>
 
-                        <div class="pt-3 mt-1 border-t border-border flex items-center justify-between gap-2">
+                        <div class="pt-3 mt-1 border-t border-border flex flex-wrap items-center justify-between gap-2">
                             <span class="font-label text-label-sm text-muted">
                                 {{ item.client_type ? `Segmen: ${item.client_type}` : item.category }}
                             </span>
-                            <button
-                                type="button"
-                                class="inline-flex items-center gap-1 min-h-[40px] px-3 bg-primary text-on-primary rounded-sm font-label text-label-sm"
-                                @click="inspectedPortfolio = item"
-                            >
-                                <span>Ringkasan</span>
-                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
-                                    arrow_outward
-                                </span>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 min-h-[40px] px-3 rounded-sm font-label text-label-sm"
+                                    :class="
+                                        isExternalLive(item)
+                                            ? 'border border-border bg-surface text-on-surface'
+                                            : 'bg-primary text-on-primary'
+                                    "
+                                    @click="inspectedPortfolio = item"
+                                >
+                                    <span>Ringkasan</span>
+                                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                        arrow_outward
+                                    </span>
+                                </button>
+                                <a
+                                    v-if="isExternalLive(item)"
+                                    :href="item.safe_live_url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1 min-h-[40px] px-3 bg-primary text-on-primary rounded-sm font-label text-label-sm"
+                                >
+                                    <span>Kunjungi Website</span>
+                                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                        open_in_new
+                                    </span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -248,33 +373,51 @@ const filteredPortfolios = computed(() => {
                                     id="desktop-portfolio-search"
                                     v-model="searchQuery"
                                     type="search"
-                                    placeholder="Judul karya, segmen klien, kategori..."
+                                    placeholder="Judul karya, domain, segmen klien..."
                                     class="w-full bg-surface-container border border-border rounded-sm pl-9 pr-3 py-2.5 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
                                 >
                             </div>
                         </div>
                     </div>
 
-                    <div
-                        role="tablist"
-                        aria-label="Filter Kategori Portofolio Desktop"
-                        class="flex flex-wrap items-center gap-2 pt-2 border-t border-border"
-                    >
-                        <button
-                            v-for="cat in categoryTabs"
-                            :key="cat"
-                            type="button"
-                            role="tab"
-                            :aria-selected="activeCategory === cat"
-                            class="px-4 py-2 rounded-sm font-label text-label-md transition-colors duration-state-change"
-                            :class="
-                                activeCategory === cat
-                                    ? 'bg-primary text-on-primary'
-                                    : 'border border-border bg-surface text-on-surface hover:bg-surface-container'
-                            "
-                            @click="activeCategory = cat"
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border">
+                        <div
+                            role="tablist"
+                            aria-label="Filter Kategori Portofolio Desktop"
+                            class="flex flex-wrap items-center gap-2"
                         >
-                            {{ cat === 'Semua' ? `Semua Karya (${portfolios.length})` : cat }}
+                            <button
+                                v-for="cat in categoryTabs"
+                                :key="cat"
+                                type="button"
+                                role="tab"
+                                :aria-selected="activeCategory === cat"
+                                class="px-4 py-2 rounded-sm font-label text-label-md transition-colors duration-state-change"
+                                :class="
+                                    activeCategory === cat
+                                        ? 'bg-primary text-on-primary'
+                                        : 'border border-border bg-surface text-on-surface hover:bg-surface-container'
+                                "
+                                @click="activeCategory = cat"
+                            >
+                                {{ cat === 'Semua' ? `Semua Karya (${portfolios.length})` : cat }}
+                            </button>
+                        </div>
+
+                        <button
+                            v-if="liveDemoCount > 0"
+                            type="button"
+                            :aria-pressed="onlyLiveDemo"
+                            class="px-4 py-2 rounded-sm font-mono text-label-sm inline-flex items-center gap-1.5 transition-colors duration-state-change shrink-0"
+                            :class="
+                                onlyLiveDemo
+                                    ? 'bg-pure-black text-pure-white border border-pure-black'
+                                    : 'border border-deep-black bg-surface text-on-surface hover:bg-surface-container'
+                            "
+                            @click="onlyLiveDemo = !onlyLiveDemo"
+                        >
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">language</span>
+                            <span>Hanya Live &amp; Demo ({{ liveDemoCount }})</span>
                         </button>
                     </div>
                 </div>
@@ -284,7 +427,7 @@ const filteredPortfolios = computed(() => {
                 <div class="max-w-7xl mx-auto px-8 py-12">
                     <div
                         v-if="filteredPortfolios.length === 0"
-                        class="border border-dashed border-border bg-surface rounded-sm p-12 text-center flex flex-col items-center gap-2"
+                        class="border border-dashed border-border bg-surface rounded-sm p-12 text-center flex flex-col items-center gap-3"
                     >
                         <span class="font-title text-title-lg text-on-surface">
                             Tidak ada karya portofolio yang cocok
@@ -292,6 +435,14 @@ const filteredPortfolios = computed(() => {
                         <p class="font-body text-body-sm text-muted">
                             Silakan pilih kategori lain atau bersihkan kata kunci pencarian.
                         </p>
+                        <button
+                            v-if="activeCategory !== 'Semua' || searchQuery || onlyLiveDemo"
+                            type="button"
+                            class="mt-1 px-4 py-2 border border-deep-black rounded-sm bg-surface font-label text-label-sm text-on-surface hover:bg-surface-container"
+                            @click="resetFilters"
+                        >
+                            Tampilkan Semua Karya
+                        </button>
                     </div>
 
                     <div v-else class="grid grid-cols-3 gap-6 items-stretch">
@@ -299,28 +450,65 @@ const filteredPortfolios = computed(() => {
                             v-for="item in filteredPortfolios"
                             :key="item.id"
                             class="group raffaw-card-hover bg-surface rounded-sm overflow-hidden flex flex-col justify-between"
-                            :class="item.is_featured ? 'border border-deep-black' : 'border border-border'"
+                            :class="item.is_featured || isExternalLive(item) ? 'border border-deep-black' : 'border border-border'"
                         >
                             <div>
+                                <!-- Mini Browser Header bila berstatus Live / Live Demo -->
+                                <div
+                                    v-if="isExternalLive(item)"
+                                    class="px-3.5 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
+                                >
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-pure-black" />
+                                            <span class="w-1.5 h-1.5 rounded-full bg-pure-black/45" />
+                                            <span class="w-1.5 h-1.5 rounded-full border border-outline" />
+                                        </span>
+                                        <span class="font-mono text-[11px] text-secondary truncate ml-1">
+                                            {{ item.live_domain || 'website-aktif' }}
+                                        </span>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                        :class="liveStatusBadgeClass(item.live_status)"
+                                    >
+                                        {{ item.live_status_label }}
+                                    </span>
+                                </div>
+
                                 <div
                                     class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
                                     @click="inspectedPortfolio = item"
                                 >
                                     <img
-                                        v-if="item.cover_url"
+                                        v-if="hasValidImage(item.cover_url, `d-${item.id}`)"
                                         :src="item.cover_url"
                                         :alt="item.title"
-                                        class="w-full h-full object-cover grayscale"
+                                        :class="[
+                                            'w-full h-full object-cover grayscale',
+                                            isExternalLive(item) ? 'object-top' : '',
+                                        ]"
+                                        @error="markImageFailed(`d-${item.id}`)"
                                     >
                                     <div
                                         v-else
                                         class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted p-6 text-center"
                                     >
                                         <span class="material-symbols-outlined text-[32px]" aria-hidden="true">
-                                            photo_library
+                                            {{ isExternalLive(item) ? 'language' : 'photo_library' }}
                                         </span>
-                                        <span class="font-mono text-label-sm uppercase">{{ item.category }}</span>
+                                        <span class="font-mono text-label-sm uppercase">
+                                            {{ item.live_domain || item.category }}
+                                        </span>
                                     </div>
+
+                                    <span
+                                        v-if="!isExternalLive(item) && item.live_status === 'internal'"
+                                        class="absolute top-3 right-3 px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider"
+                                        :class="liveStatusBadgeClass('internal')"
+                                    >
+                                        {{ item.live_status_label || 'Sistem Internal' }}
+                                    </span>
 
                                     <span
                                         class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
@@ -337,7 +525,7 @@ const filteredPortfolios = computed(() => {
                                             <template v-if="item.project_year"> • {{ item.project_year }}</template>
                                         </span>
                                         <span
-                                            class="px-2.5 py-0.5 rounded-xs font-label text-label-sm"
+                                            class="px-2.5 py-0.5 rounded-xs font-label text-label-sm shrink-0"
                                             :class="
                                                 item.is_featured
                                                     ? 'bg-surface-inverse text-on-surface-inverse'
@@ -359,20 +547,32 @@ const filteredPortfolios = computed(() => {
                             </div>
 
                             <div class="px-6 py-4 border-t border-border bg-surface flex items-center justify-between gap-3">
-                                <span class="font-label text-label-sm text-muted">
-                                    {{ item.client_type ? `Segmen: ${item.client_type}` : item.category }}
-                                </span>
-
                                 <button
                                     type="button"
                                     class="inline-flex items-center gap-1 font-label text-label-md text-on-surface hover:underline"
                                     @click="inspectedPortfolio = item"
                                 >
-                                    <span>Lihat</span>
+                                    <span>{{ isExternalLive(item) ? 'Detail' : 'Lihat' }}</span>
                                     <span class="material-symbols-outlined text-[16px] raffaw-icon-shift-diagonal" aria-hidden="true">
                                         arrow_outward
                                     </span>
                                 </button>
+
+                                <a
+                                    v-if="isExternalLive(item)"
+                                    :href="item.safe_live_url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change shrink-0"
+                                >
+                                    <span>Kunjungi Website</span>
+                                    <span class="material-symbols-outlined text-[14px] raffaw-icon-shift-diagonal" aria-hidden="true">
+                                        open_in_new
+                                    </span>
+                                </a>
+                                <span v-else class="font-label text-label-sm text-muted truncate">
+                                    {{ item.client_type ? `Segmen: ${item.client_type}` : item.category }}
+                                </span>
                             </div>
                         </article>
                     </div>
@@ -414,28 +614,61 @@ const filteredPortfolios = computed(() => {
                 :aria-label="inspectedPortfolio.title"
                 @click.self="inspectedPortfolio = null"
             >
-                <div class="raffaw-modal-dialog bg-surface border-2 border-deep-black rounded-sm max-w-2xl w-full overflow-hidden flex flex-col">
+                <div class="raffaw-modal-dialog bg-surface border-2 border-deep-black rounded-sm max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col">
                     <div class="px-6 py-4 border-b border-border bg-surface-container flex items-center justify-between gap-4">
-                        <span class="font-mono text-mono-sm text-muted uppercase">
-                            {{ inspectedPortfolio.category }}
-                            <template v-if="inspectedPortfolio.project_year">
-                                • {{ inspectedPortfolio.project_year }}
-                            </template>
-                        </span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-mono text-mono-sm text-muted uppercase truncate">
+                                {{ inspectedPortfolio.category }}
+                                <template v-if="inspectedPortfolio.project_year">
+                                    • {{ inspectedPortfolio.project_year }}
+                                </template>
+                            </span>
+                            <span
+                                v-if="inspectedPortfolio.live_status_label"
+                                class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                :class="liveStatusBadgeClass(inspectedPortfolio.live_status)"
+                            >
+                                {{ inspectedPortfolio.live_status_label }}
+                            </span>
+                        </div>
                         <button
                             type="button"
-                            class="font-label text-label-sm text-on-surface hover:underline"
+                            class="font-label text-label-sm text-on-surface hover:underline shrink-0"
                             @click="inspectedPortfolio = null"
                         >
                             Tutup
                         </button>
                     </div>
 
-                    <div v-if="inspectedPortfolio.cover_url" class="aspect-[16/9] border-b border-border bg-surface-container overflow-hidden">
+                    <!-- Mini Browser Header di dalam modal untuk Live / Demo -->
+                    <div
+                        v-if="isExternalLive(inspectedPortfolio)"
+                        class="px-4 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
+                    >
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                <span class="w-1.5 h-1.5 rounded-full bg-pure-black" />
+                                <span class="w-1.5 h-1.5 rounded-full bg-pure-black/45" />
+                                <span class="w-1.5 h-1.5 rounded-full border border-outline" />
+                            </span>
+                            <span class="font-mono text-mono-sm text-secondary truncate ml-1">
+                                {{ inspectedPortfolio.live_domain }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="hasValidImage(inspectedPortfolio.cover_url, `modal-${inspectedPortfolio.id}`)"
+                        class="aspect-[16/9] border-b border-border bg-surface-container overflow-hidden"
+                    >
                         <img
                             :src="inspectedPortfolio.cover_url"
                             :alt="inspectedPortfolio.title"
-                            class="w-full h-full object-cover"
+                            :class="[
+                                'w-full h-full object-cover',
+                                isExternalLive(inspectedPortfolio) ? 'object-top' : '',
+                            ]"
+                            @error="markImageFailed(`modal-${inspectedPortfolio.id}`)"
                         >
                     </div>
 
@@ -453,6 +686,16 @@ const filteredPortfolios = computed(() => {
                             {{ inspectedPortfolio.description || 'Studi kasus pengerjaan proyek terpadu oleh Raffaw Studio.' }}
                         </p>
 
+                        <div
+                            v-if="inspectedPortfolio.live_status === 'internal'"
+                            class="border border-dashed border-outline bg-surface-container rounded-sm px-4 py-3 flex items-start gap-2.5"
+                        >
+                            <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5" aria-hidden="true">lock</span>
+                            <p class="font-body text-body-sm text-secondary">
+                                Sistem internal atau privat klien. Tautan akses langsung tidak dipublikasikan demi menjaga keamanan data.
+                            </p>
+                        </div>
+
                         <div class="pt-4 border-t border-border flex flex-wrap items-center justify-end gap-3">
                             <button
                                 type="button"
@@ -461,6 +704,16 @@ const filteredPortfolios = computed(() => {
                             >
                                 Tutup
                             </button>
+                            <a
+                                v-if="isExternalLive(inspectedPortfolio)"
+                                :href="inspectedPortfolio.safe_live_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 border border-deep-black bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container"
+                            >
+                                <span>Kunjungi Website</span>
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                            </a>
                             <Link
                                 href="/ajukan"
                                 class="group inline-flex items-center gap-1.5 px-5 py-2 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-secondary"

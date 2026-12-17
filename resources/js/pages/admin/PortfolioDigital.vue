@@ -22,6 +22,15 @@ const props = defineProps({
         type: Array,
         default: () => ['Pengembangan Sistem', 'Desain Grafis', 'Percetakan'],
     },
+    portfolioLiveStatuses: {
+        type: Array,
+        default: () => [
+            { value: 'none', label: 'Tidak Ada / Karya Non-Web' },
+            { value: 'live', label: 'Live Website Klien' },
+            { value: 'demo', label: 'Live Demo Studio' },
+            { value: 'internal', label: 'Sistem Internal / Privat' },
+        ],
+    },
 });
 
 const { isMobileLayout } = useViewportLayout(1024);
@@ -94,7 +103,9 @@ const filteredPortfolios = computed(() => {
             item.title.toLowerCase().includes(query) ||
             item.category.toLowerCase().includes(query) ||
             (item.client_type || '').toLowerCase().includes(query) ||
-            (item.description || '').toLowerCase().includes(query)
+            (item.description || '').toLowerCase().includes(query) ||
+            (item.live_domain || '').toLowerCase().includes(query) ||
+            (item.live_status_label || '').toLowerCase().includes(query)
         );
     });
 });
@@ -128,11 +139,28 @@ const portfolioForm = ref({
     project_year: new Date().getFullYear(),
     sort_order: '',
     description: '',
+    live_status: 'none',
+    live_url: '',
     is_featured: false,
     is_published: true,
     cover_image: null,
     existing_cover_url: null,
 });
+
+const portfolioRequiresLiveUrl = computed(() =>
+    ['live', 'demo'].includes(portfolioForm.value.live_status)
+);
+
+const liveStatusBadgeClass = (status) => {
+    if (status === 'live') {
+        return 'border-deep-black bg-surface text-on-surface';
+    }
+    if (status === 'demo') {
+        return 'border-outline bg-surface-container text-on-surface';
+    }
+
+    return 'border-dashed border-outline bg-surface text-secondary';
+};
 
 const openCreatePortfolio = () => {
     activeTab.value = 'portfolios';
@@ -144,6 +172,8 @@ const openCreatePortfolio = () => {
         project_year: new Date().getFullYear(),
         sort_order: props.portfolios.length + 1,
         description: '',
+        live_status: 'none',
+        live_url: '',
         is_featured: false,
         is_published: true,
         cover_image: null,
@@ -162,6 +192,8 @@ const openEditPortfolio = (item) => {
         project_year: item.project_year ?? new Date().getFullYear(),
         sort_order: item.sort_order ?? 1,
         description: item.description ?? '',
+        live_status: item.live_status ?? 'none',
+        live_url: item.live_url ?? '',
         is_featured: Boolean(item.is_featured),
         is_published: Boolean(item.is_published),
         cover_image: null,
@@ -195,6 +227,10 @@ const submitPortfolioForm = () => {
                 ? null
                 : Number(portfolioForm.value.sort_order),
         description: portfolioForm.value.description || null,
+        live_status: portfolioForm.value.live_status || 'none',
+        live_url: portfolioRequiresLiveUrl.value
+            ? (portfolioForm.value.live_url || '').trim() || null
+            : null,
         is_featured: portfolioForm.value.is_featured ? 1 : 0,
         is_published: portfolioForm.value.is_published ? 1 : 0,
         cover_image: portfolioForm.value.cover_image,
@@ -675,6 +711,62 @@ const handleTopAddAction = () => {
                             >
                         </div>
 
+                        <div class="flex flex-col gap-1.5">
+                            <label for="portfolio-live-status" class="font-label text-label-sm text-muted uppercase">
+                                Status Website / Live
+                            </label>
+                            <select
+                                id="portfolio-live-status"
+                                v-model="portfolioForm.live_status"
+                                class="bg-surface-container border border-border rounded-sm px-3 py-2 font-body text-body-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                            >
+                                <option
+                                    v-for="option in portfolioLiveStatuses"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-1 lg:col-span-3 flex flex-col gap-1.5">
+                            <label for="portfolio-live-url" class="font-label text-label-sm text-muted uppercase">
+                                Tautan Website Live / Demo
+                            </label>
+                            <template v-if="portfolioRequiresLiveUrl">
+                                <input
+                                    id="portfolio-live-url"
+                                    v-model="portfolioForm.live_url"
+                                    type="url"
+                                    required
+                                    :placeholder="
+                                        portfolioForm.live_status === 'demo'
+                                            ? 'https://demo.raffawstudio.id/nama-proyek'
+                                            : 'https://website-klien.co.id'
+                                    "
+                                    class="bg-surface-container border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:bg-surface focus:border-primary focus:outline-none"
+                                >
+                                <p v-if="serverErrors.live_url" class="font-body text-body-sm text-on-surface underline">
+                                    {{ serverErrors.live_url }}
+                                </p>
+                                <p v-else class="font-body text-body-sm text-muted">
+                                    Gunakan alamat lengkap dengan http:// atau https://. Tautan akan tampil di halaman publik sebagai bukti karya aktif.
+                                </p>
+                            </template>
+                            <div
+                                v-else
+                                class="border border-dashed border-border bg-surface-container rounded-sm px-3 py-2 font-body text-body-sm text-muted"
+                            >
+                                <template v-if="portfolioForm.live_status === 'internal'">
+                                    Proyek berstatus Sistem Internal / Privat tidak menyimpan URL publik agar keamanan sistem klien tetap terjaga.
+                                </template>
+                                <template v-else>
+                                    Pilih Live Website Klien atau Live Demo Studio jika proyek ini memiliki website aktif yang dapat dikunjungi pengunjung.
+                                </template>
+                            </div>
+                        </div>
+
                         <div class="md:col-span-4 flex flex-col gap-1.5">
                             <label for="portfolio-description" class="font-label text-label-sm text-muted uppercase">
                                 Ringkasan Studi Kasus / Deskripsi Karya
@@ -814,6 +906,38 @@ const handleTopAddAction = () => {
                                         • {{ item.project_year }}
                                     </template>
                                 </p>
+
+                                <div
+                                    v-if="item.live_status_label"
+                                    class="pt-1 flex flex-wrap items-center gap-2"
+                                >
+                                    <span
+                                        :class="[
+                                            'inline-flex items-center gap-1.5 px-2 py-0.5 border rounded-xs font-label text-label-sm shrink-0',
+                                            liveStatusBadgeClass(item.live_status),
+                                        ]"
+                                    >
+                                        <span
+                                            v-if="item.live_status === 'live'"
+                                            class="w-1.5 h-1.5 rounded-full bg-deep-black"
+                                            aria-hidden="true"
+                                        />
+                                        <span>{{ item.live_status_label }}</span>
+                                    </span>
+
+                                    <a
+                                        v-if="item.safe_live_url && ['live', 'demo'].includes(item.live_status)"
+                                        :href="item.safe_live_url"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1 font-mono text-label-sm text-secondary hover:text-on-surface hover:underline min-w-0"
+                                    >
+                                        <span class="truncate">{{ item.live_domain || formatDisplayUrl(item.safe_live_url) }}</span>
+                                        <span class="material-symbols-outlined text-[13px] shrink-0" aria-hidden="true">
+                                            open_in_new
+                                        </span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
