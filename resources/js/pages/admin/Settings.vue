@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { useViewportLayout } from '../../composables/useViewportLayout';
 import AdminDesktopLayout from '../../layouts/admin/AdminDesktopLayout.vue';
@@ -54,6 +54,32 @@ const cleanValue = (val) =>
         .replace(/\s*\(placeholder\)\s*$/i, '')
         .trim();
 
+const ALLOWED_THUMBNAIL_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024;
+let nextVideoUid = 1;
+
+const createVideoRow = (data = {}) => ({
+    uid: nextVideoUid++,
+    title: String(data.title || '').trim(),
+    url: String(data.url || '').trim(),
+    thumbnail_path: String(data.thumbnail_path || '').trim(),
+    thumbnail_url: String(data.thumbnail_url || '').trim(),
+    thumbnailFile: null,
+    previewUrl: '',
+    thumbnailFailed: false,
+    clientError: '',
+});
+
+const revokeVideoPreview = (video) => {
+    if (video?.previewUrl && String(video.previewUrl).startsWith('blob:')) {
+        URL.revokeObjectURL(video.previewUrl);
+    }
+};
+
+const revokeAllPreviewUrls = () => {
+    tiktokVideos.value.forEach((video) => revokeVideoPreview(video));
+};
+
 const parseInitialVideos = (raw) => {
     if (!raw) {
         return [];
@@ -85,13 +111,15 @@ const parseInitialVideos = (raw) => {
     return list
         .map((item) => {
             if (typeof item === 'string') {
-                return { title: '', url: item.trim() };
+                return createVideoRow({ url: item });
             }
             if (item && typeof item === 'object') {
-                return {
-                    title: String(item.title || item.caption || '').trim(),
-                    url: String(item.url || item.video_url || '').trim(),
-                };
+                return createVideoRow({
+                    title: item.title || item.caption || '',
+                    url: item.url || item.video_url || '',
+                    thumbnail_path: item.thumbnail_path || '',
+                    thumbnail_url: item.thumbnail_url || item.cover_url || item.poster_url || '',
+                });
             }
             return null;
         })
@@ -99,16 +127,72 @@ const parseInitialVideos = (raw) => {
 };
 
 const tiktokVideos = ref(parseInitialVideos(props.settings.tiktok_videos_json));
+const lastSubmittedIndexMap = ref({});
+
+onBeforeUnmount(() => {
+    revokeAllPreviewUrls();
+});
 
 const addTiktokVideo = () => {
-    tiktokVideos.value.push({
-        title: '',
-        url: '',
-    });
+    tiktokVideos.value.push(createVideoRow());
 };
 
 const removeTiktokVideo = (index) => {
+    const target = tiktokVideos.value[index];
+    if (target) {
+        revokeVideoPreview(target);
+    }
     tiktokVideos.value.splice(index, 1);
+    lastSubmittedIndexMap.value = {};
+};
+
+const getVideoPreviewSrc = (video) => {
+    if (video.thumbnailFailed) {
+        return '';
+    }
+    return video.previewUrl || video.thumbnail_url || '';
+};
+
+const handleTiktokThumbnailChange = (video, event) => {
+    const input = event.target;
+    const file = input?.files?.[0] ?? null;
+
+    if (!file) {
+        return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+        video.clientError = 'Format file harus JPG, PNG, atau WEBP.';
+        input.value = '';
+        return;
+    }
+
+    if (file.size > MAX_THUMBNAIL_BYTES) {
+        video.clientError = 'Ukuran gambar maksimal 2 MB.';
+        input.value = '';
+        return;
+    }
+
+    revokeVideoPreview(video);
+    video.clientError = '';
+    video.thumbnailFailed = false;
+    video.thumbnailFile = file;
+    video.previewUrl = URL.createObjectURL(file);
+    input.value = '';
+};
+
+const removeTiktokThumbnail = (video) => {
+    revokeVideoPreview(video);
+    video.thumbnailFile = null;
+    video.previewUrl = '';
+    video.thumbnail_path = '';
+    video.thumbnail_url = '';
+    video.thumbnailFailed = false;
+    video.clientError = '';
+};
+
+const handleVideoPreviewError = (video) => {
+    video.thumbnailFailed = true;
 };
 
 const form = useForm({
@@ -137,6 +221,14 @@ const form = useForm({
     tiktok_videos_json: props.settings.tiktok_videos_json ?? '[]',
 });
 
+const getServerThumbnailError = (uid) => {
+    const mappedIndex = lastSubmittedIndexMap.value[uid];
+    if (mappedIndex === undefined) {
+        return '';
+    }
+    return form.errors[`tiktok_thumbnails.${mappedIndex}`] ?? '';
+};
+
 const validationErrorList = computed(() => Object.values(form.errors || {}));
 
 const isSafeExternalUrl = computed(() =>
@@ -159,19 +251,71 @@ const submit = () => {
     normalizeMapsInput();
     localSavedNotice.value = '';
 
-    const cleanedVideos = tiktokVideos.value
-        .map((item) => ({
-            title: String(item.title || '').trim(),
-            url: String(item.url || '').trim(),
-        }))
-        .filter((item) => item.url !== '');
+    let hasMissingUrlWithThumbnail = false;
+    tiktokVideos.value.forEach((item) => {
+        const url = String(item.url || '').trim();
+        if (!url && item.thumbnailFile instanceof File) {
+            item.clientError = 'Isi URL Video TikTok terlebih dahulu agar gambar thumbnail ini ikut tersimpan.';
+            hasMissingUrlWithThumbnail = true;
+        }
+    });
 
+    if (hasMissingUrlWithThumbnail) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
+
+    const cleanedVideos = [];
+    const thumbnailFiles = {};
+    const indexMap = {};
+
+    tiktokVideos.value.forEach((item) => {
+        const url = String(item.url || '').trim();
+        if (!url) {
+            return;
+        }
+
+        const targetIndex = cleanedVideos.length;
+        indexMap[item.uid] = targetIndex;
+
+        const entry = {
+            title: String(item.title || '').trim(),
+            url,
+        };
+
+        if (item.thumbnail_path) {
+            entry.thumbnail_path = String(item.thumbnail_path).trim();
+        }
+        if (item.thumbnail_url && !item.thumbnailFile) {
+            entry.thumbnail_url = String(item.thumbnail_url).trim();
+        }
+
+        cleanedVideos.push(entry);
+
+        if (item.thumbnailFile instanceof File) {
+            thumbnailFiles[targetIndex] = item.thumbnailFile;
+        }
+    });
+
+    lastSubmittedIndexMap.value = indexMap;
     form.tiktok_videos_json = cleanedVideos.length > 0 ? JSON.stringify(cleanedVideos) : '[]';
 
-    form.put('/admin/settings', {
+    const hasFiles = Object.keys(thumbnailFiles).length > 0;
+
+    form.transform((data) => ({
+        ...data,
+        _method: 'put',
+        running_text_enabled: data.running_text_enabled ? 1 : 0,
+        ...(hasFiles ? { tiktok_thumbnails: thumbnailFiles } : {}),
+    })).post('/admin/settings', {
+        forceFormData: hasFiles,
         preserveScroll: true,
-        onSuccess: () => {
-            tiktokVideos.value = cleanedVideos;
+        onSuccess: (updatedPage) => {
+            revokeAllPreviewUrls();
+            lastSubmittedIndexMap.value = {};
+            tiktokVideos.value = parseInitialVideos(
+                updatedPage.props.settings?.tiktok_videos_json
+            );
             localSavedNotice.value = 'Pengaturan studio berhasil disimpan dan diperbarui.';
         },
         onError: () => {
@@ -617,7 +761,7 @@ const confirmResetPublicContent = () => {
                                 Video Showcase TikTok
                             </h3>
                             <p class="font-body text-body-sm text-muted">
-                                Tambahkan tautan video TikTok yang ingin diputar otomatis di halaman Beranda.
+                                Tambahkan tautan video TikTok dan unggah gambar thumbnail preview (opsional) untuk halaman Beranda mode <em>click-to-load</em>.
                             </p>
                         </div>
 
@@ -642,8 +786,8 @@ const confirmResetPublicContent = () => {
                     <div v-else class="flex flex-col gap-3">
                         <div
                             v-for="(video, index) in tiktokVideos"
-                            :key="index"
-                            class="bg-surface-container border border-border rounded-sm p-4 flex flex-col gap-3"
+                            :key="video.uid"
+                            class="bg-surface-container border border-border rounded-sm p-4 flex flex-col gap-4"
                         >
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-label-sm text-muted uppercase">
@@ -663,11 +807,11 @@ const confirmResetPublicContent = () => {
 
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                                 <div class="md:col-span-4 flex flex-col gap-1">
-                                    <label :for="`video-title-${index}`" class="font-label text-label-sm text-muted uppercase">
+                                    <label :for="`video-title-${video.uid}`" class="font-label text-label-sm text-muted uppercase">
                                         Judul Video
                                     </label>
                                     <input
-                                        :id="`video-title-${index}`"
+                                        :id="`video-title-${video.uid}`"
                                         v-model="video.title"
                                         type="text"
                                         placeholder="Contoh: Style Vietnam Promo Design"
@@ -677,17 +821,94 @@ const confirmResetPublicContent = () => {
                                 </div>
 
                                 <div class="md:col-span-8 flex flex-col gap-1">
-                                    <label :for="`video-url-${index}`" class="font-label text-label-sm text-muted uppercase">
+                                    <label :for="`video-url-${video.uid}`" class="font-label text-label-sm text-muted uppercase">
                                         URL Video TikTok
                                     </label>
                                     <input
-                                        :id="`video-url-${index}`"
+                                        :id="`video-url-${video.uid}`"
                                         v-model="video.url"
                                         type="text"
                                         placeholder="https://www.tiktok.com/@raffaw_studio/video/..."
                                         :disabled="!canUpdate"
                                         class="bg-surface border border-border rounded-sm px-3 py-2 font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none"
+                                        @input="video.clientError = ''"
                                     >
+                                </div>
+                            </div>
+
+                            <!-- Thumbnail Preview Upload -->
+                            <div class="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="w-16 aspect-[9/16] shrink-0 bg-surface border border-border rounded-xs overflow-hidden flex items-center justify-center">
+                                    <img
+                                        v-if="getVideoPreviewSrc(video)"
+                                        :src="getVideoPreviewSrc(video)"
+                                        :alt="`Preview thumbnail ${video.title || `Video #${index + 1}`}`"
+                                        class="w-full h-full object-cover grayscale"
+                                        @error="handleVideoPreviewError(video)"
+                                    >
+                                    <span
+                                        v-else
+                                        class="material-symbols-outlined text-[22px] text-muted"
+                                        aria-hidden="true"
+                                    >
+                                        image
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-col gap-1.5 min-w-0 flex-1">
+                                    <span class="font-label text-label-sm text-muted uppercase">
+                                        Gambar Thumbnail Preview (Opsional · Rasio 9:16 disarankan)
+                                    </span>
+                                    <p class="font-body text-body-sm text-secondary">
+                                        <template v-if="video.previewUrl">
+                                            Gambar baru dipilih — klik <strong>Simpan Pengaturan</strong> untuk mengunggah.
+                                        </template>
+                                        <template v-else-if="video.thumbnail_url && !video.thumbnailFailed">
+                                            Thumbnail tersimpan dan tampil di halaman Beranda (otomatis monokrom).
+                                        </template>
+                                        <template v-else-if="video.thumbnail_url && video.thumbnailFailed">
+                                            Gambar thumbnail tersimpan gagal dimuat. Pastikan <code>storage:link</code> aktif atau unggah ulang.
+                                        </template>
+                                        <template v-else>
+                                            Belum ada thumbnail. Format JPG, PNG, atau WEBP (maks. 2 MB).
+                                        </template>
+                                    </p>
+
+                                    <div v-if="canUpdate" class="flex flex-wrap items-center gap-2.5 mt-1">
+                                        <label
+                                            :for="`video-thumb-${video.uid}`"
+                                            class="relative overflow-hidden inline-flex items-center gap-1.5 border border-deep-black bg-surface text-on-surface rounded-sm px-3 py-1.5 font-label text-label-sm hover:bg-surface-inverse hover:text-on-surface-inverse focus-within:ring-2 focus-within:ring-deep-black transition-colors cursor-pointer"
+                                        >
+                                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
+                                            <span>{{ getVideoPreviewSrc(video) ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
+                                            <input
+                                                :id="`video-thumb-${video.uid}`"
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                :disabled="!canUpdate || form.processing"
+                                                class="sr-only top-0 left-0"
+                                                @change="handleTiktokThumbnailChange(video, $event)"
+                                            >
+                                        </label>
+
+                                        <button
+                                            v-if="video.previewUrl || video.thumbnail_url || video.thumbnail_path"
+                                            type="button"
+                                            :disabled="form.processing"
+                                            class="inline-flex items-center gap-1 font-label text-label-sm text-secondary hover:text-on-surface underline cursor-pointer disabled:opacity-50"
+                                            @click="removeTiktokThumbnail(video)"
+                                        >
+                                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">hide_image</span>
+                                            <span>Hapus Thumbnail</span>
+                                        </button>
+                                    </div>
+
+                                    <span
+                                        v-if="video.clientError || getServerThumbnailError(video.uid)"
+                                        class="font-body text-body-sm text-on-surface font-semibold"
+                                    >
+                                        {{ video.clientError || getServerThumbnailError(video.uid) }}
+                                    </span>
                                 </div>
                             </div>
                         </div>

@@ -84,6 +84,9 @@ const normalizeFeatures = (features) => {
 const resolveExternalUrl = (product) =>
     product?.external_url || fallbackStoreUrl.value || null;
 
+const getProductImageUrl = (product) =>
+    product?.cover_url || product?.thumbnail_url || '';
+
 const handleImageError = (productId) => {
     failedImages.value = {
         ...failedImages.value,
@@ -203,8 +206,8 @@ const resetFilters = () => {
                             <!-- Thumbnail 4:3 Monokrom -->
                             <div class="aspect-[4/3] border-b border-border bg-surface-container overflow-hidden relative flex items-center justify-center">
                                 <img
-                                    v-if="product.cover_url && !failedImages[product.id]"
-                                    :src="product.cover_url"
+                                    v-if="getProductImageUrl(product) && !failedImages[product.id]"
+                                    :src="getProductImageUrl(product)"
                                     :alt="product.name"
                                     class="w-full h-full object-cover grayscale transition-transform duration-500 ease-out group-hover:scale-[1.045]"
                                     @error="handleImageError(product.id)"
@@ -416,11 +419,11 @@ const resetFilters = () => {
 
                 <div class="p-6 flex flex-col gap-5">
                     <div
-                        v-if="inspectedProduct.cover_url && !failedImages[inspectedProduct.id]"
+                        v-if="getProductImageUrl(inspectedProduct) && !failedImages[inspectedProduct.id]"
                         class="aspect-[16/9] border border-border rounded-sm overflow-hidden bg-surface-container"
                     >
                         <img
-                            :src="inspectedProduct.cover_url"
+                            :src="getProductImageUrl(inspectedProduct)"
                             :alt="inspectedProduct.name"
                             class="w-full h-full object-cover grayscale"
                             @error="handleImageError(inspectedProduct.id)"

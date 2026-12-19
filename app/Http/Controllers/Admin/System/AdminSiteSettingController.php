@@ -12,15 +12,20 @@ use App\Models\SiteSetting;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
+use Throwable;
 
 class AdminSiteSettingController extends Controller
 {
+    private const TIKTOK_THUMBNAIL_DIR = 'site-settings/tiktok-thumbnails';
+
     public function edit(): Response
     {
         return Inertia::render('admin/Settings', [
@@ -89,6 +94,8 @@ class AdminSiteSettingController extends Controller
             'running_text_enabled' => ['nullable', 'boolean'],
             'running_text_items' => ['nullable', 'string', 'max:1000'],
             'tiktok_videos_json' => ['nullable', 'string', 'max:10000'],
+            'tiktok_thumbnails' => ['nullable', 'array', 'max:20'],
+            'tiktok_thumbnails.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'google_reviews_json' => ['nullable', 'string', 'max:10000'],
         ], [
             'studio_name.required' => 'Nama studio wajib diisi.',
@@ -99,38 +106,80 @@ class AdminSiteSettingController extends Controller
             'client_file_instructions.required' => 'Instruksi pengiriman berkas klien wajib diisi.',
             'digital_products_store_url.required' => 'Tautan toko produk digital wajib diisi.',
             'digital_products_store_url.url' => 'Tautan toko produk digital harus berupa URL HTTP/HTTPS yang valid.',
+            'tiktok_thumbnails.array' => 'Format lampiran thumbnail video tidak valid.',
+            'tiktok_thumbnails.*.image' => 'Thumbnail video harus berupa berkas gambar yang valid.',
+            'tiktok_thumbnails.*.mimes' => 'Thumbnail video harus berformat JPG, PNG, atau WEBP.',
+            'tiktok_thumbnails.*.max' => 'Ukuran setiap thumbnail video maksimal 2 MB.',
         ]);
 
         $defaults = SiteSetting::defaults();
         $existing = SiteSetting::query()->pluck('value', 'key')->all();
 
-        DB::transaction(function () use ($request, $validated, $defaults, $existing): void {
-            foreach ($defaults as $key => $definition) {
-                if ($key === 'running_text_enabled') {
-                    $newValue = $request->exists($key)
-                        ? ($request->boolean($key) ? '1' : '0')
-                        : (string) ($existing[$key] ?? $definition['value']);
-                } elseif ($key === 'tiktok_videos_json' && $request->exists($key)) {
-                    $newValue = $this->normalizeTiktokVideosJson($validated[$key] ?? '');
-                } elseif ($request->exists($key)) {
-                    $newValue = trim((string) ($validated[$key] ?? ''));
-                } else {
-                    $newValue = (string) ($existing[$key] ?? $definition['value']);
+        $previousThumbnailPaths = $this->extractManagedTiktokThumbnailPaths(
+            (string) ($existing['tiktok_videos_json'] ?? '[]')
+        );
+        $uploadedThumbnails = $request->file('tiktok_thumbnails', []);
+        if (! is_array($uploadedThumbnails)) {
+            $uploadedThumbnails = [];
+        }
+
+        $normalizedTiktokJson = null;
+        $newlyStoredPaths = [];
+        $pathsToDeleteAfterCommit = [];
+
+        if ($request->exists('tiktok_videos_json')) {
+            $result = $this->normalizeTiktokVideosJson(
+                $validated['tiktok_videos_json'] ?? '',
+                $uploadedThumbnails,
+                $previousThumbnailPaths
+            );
+            $normalizedTiktokJson = $result['json'];
+            $newlyStoredPaths = $result['stored_paths'];
+            $pathsToDeleteAfterCommit = array_values(array_diff(
+                $previousThumbnailPaths,
+                $result['retained_paths']
+            ));
+        }
+
+        try {
+            DB::transaction(function () use ($request, $validated, $defaults, $existing, $normalizedTiktokJson): void {
+                foreach ($defaults as $key => $definition) {
+                    if ($key === 'running_text_enabled') {
+                        $newValue = $request->exists($key)
+                            ? ($request->boolean($key) ? '1' : '0')
+                            : (string) ($existing[$key] ?? $definition['value']);
+                    } elseif ($key === 'tiktok_videos_json' && $normalizedTiktokJson !== null) {
+                        $newValue = $normalizedTiktokJson;
+                    } elseif ($request->exists($key)) {
+                        $newValue = trim((string) ($validated[$key] ?? ''));
+                    } else {
+                        $newValue = (string) ($existing[$key] ?? $definition['value']);
+                    }
+
+                    $isPlaceholder = stripos($newValue, 'placeholder') !== false;
+
+                    SiteSetting::updateOrCreate(
+                        ['key' => $key],
+                        [
+                            'group' => $definition['group'],
+                            'label' => $definition['label'],
+                            'value' => $newValue,
+                            'is_placeholder' => $isPlaceholder,
+                        ]
+                    );
                 }
-
-                $isPlaceholder = stripos($newValue, 'placeholder') !== false;
-
-                SiteSetting::updateOrCreate(
-                    ['key' => $key],
-                    [
-                        'group' => $definition['group'],
-                        'label' => $definition['label'],
-                        'value' => $newValue,
-                        'is_placeholder' => $isPlaceholder,
-                    ]
-                );
+            });
+        } catch (Throwable $exception) {
+            foreach ($newlyStoredPaths as $storedPath) {
+                $this->deletePublicStorageFile($storedPath);
             }
-        });
+
+            throw $exception;
+        }
+
+        foreach ($pathsToDeleteAfterCommit as $obsoletePath) {
+            $this->deletePublicStorageFile($obsoletePath);
+        }
 
         return back()->with('status', 'Pengaturan identitas studio dan operasional berhasil disimpan.');
     }
@@ -179,11 +228,23 @@ class AdminSiteSettingController extends Controller
         return back()->with('status', "Reset {$labelMap[$target]} selesai ({$detail}).");
     }
 
-    private function normalizeTiktokVideosJson(?string $raw): string
-    {
+    /**
+     * @param  array<int|string, mixed>  $uploadedThumbnails
+     * @param  list<string>  $previousThumbnailPaths
+     * @return array{json: string, stored_paths: list<string>, retained_paths: list<string>}
+     */
+    private function normalizeTiktokVideosJson(
+        ?string $raw,
+        array $uploadedThumbnails = [],
+        array $previousThumbnailPaths = []
+    ): array {
         $trimmed = trim((string) $raw);
         if ($trimmed === '') {
-            return '[]';
+            return [
+                'json' => '[]',
+                'stored_paths' => [],
+                'retained_paths' => [],
+            ];
         }
 
         $items = [];
@@ -201,40 +262,134 @@ class AdminSiteSettingController extends Controller
         }
 
         $normalized = [];
-        foreach ($items as $item) {
-            if (is_string($item)) {
-                $url = trim($item);
-                $title = '';
-                $videoId = '';
-            } elseif (is_array($item)) {
-                $url = trim((string) ($item['url'] ?? $item['video_url'] ?? ''));
-                $title = trim((string) ($item['title'] ?? $item['caption'] ?? ''));
-                $videoId = trim((string) ($item['video_id'] ?? ''));
-            } else {
-                continue;
+        $storedPaths = [];
+        $retainedPaths = [];
+        $normalizedIndex = 0;
+
+        try {
+            foreach ($items as $item) {
+                if (is_string($item)) {
+                    $url = trim($item);
+                    $title = '';
+                    $videoId = '';
+                    $candidateThumbnailPath = '';
+                    $candidateThumbnailUrl = '';
+                } elseif (is_array($item)) {
+                    $url = trim((string) ($item['url'] ?? $item['video_url'] ?? ''));
+                    $title = trim((string) ($item['title'] ?? $item['caption'] ?? ''));
+                    $videoId = trim((string) ($item['video_id'] ?? ''));
+                    $candidateThumbnailPath = trim((string) ($item['thumbnail_path'] ?? ''));
+                    $candidateThumbnailUrl = trim((string) ($item['thumbnail_url'] ?? $item['cover_url'] ?? $item['poster_url'] ?? ''));
+                } else {
+                    continue;
+                }
+
+                if ($url === '') {
+                    continue;
+                }
+
+                if ($videoId === '' && preg_match('/\/(?:video|v|embed\/v2|player\/v1)\/(\d+)/i', $url, $matches)) {
+                    $videoId = $matches[1];
+                }
+
+                $entry = [
+                    'url' => $url,
+                    'title' => $title,
+                ];
+
+                if ($videoId !== '') {
+                    $entry['video_id'] = $videoId;
+                }
+
+                $uploadedFile = $uploadedThumbnails[$normalizedIndex] ?? null;
+                if ($uploadedFile instanceof UploadedFile) {
+                    $storedPath = $uploadedFile->store(self::TIKTOK_THUMBNAIL_DIR, 'public');
+                    if ($storedPath === false) {
+                        throw new RuntimeException('Gagal menyimpan berkas thumbnail video ke storage.');
+                    }
+                    $storedPaths[] = $storedPath;
+                    $retainedPaths[] = $storedPath;
+                    $entry['thumbnail_path'] = $storedPath;
+                    $entry['thumbnail_url'] = '/storage/'.ltrim($storedPath, '/');
+                } elseif ($this->isAllowedManagedThumbnailPath($candidateThumbnailPath, $previousThumbnailPaths)) {
+                    $retainedPaths[] = $candidateThumbnailPath;
+                    $entry['thumbnail_path'] = $candidateThumbnailPath;
+                    $entry['thumbnail_url'] = '/storage/'.ltrim($candidateThumbnailPath, '/');
+                } elseif ($this->isSafeThumbnailUrl($candidateThumbnailUrl)) {
+                    $entry['thumbnail_url'] = $candidateThumbnailUrl;
+                }
+
+                $normalized[] = $entry;
+                $normalizedIndex++;
+            }
+        } catch (Throwable $exception) {
+            foreach ($storedPaths as $storedPath) {
+                $this->deletePublicStorageFile($storedPath);
             }
 
-            if ($url === '') {
-                continue;
-            }
-
-            if ($videoId === '' && preg_match('/\/(?:video|v|embed\/v2|player\/v1)\/(\d+)/i', $url, $matches)) {
-                $videoId = $matches[1];
-            }
-
-            $entry = [
-                'url' => $url,
-                'title' => $title,
-            ];
-
-            if ($videoId !== '') {
-                $entry['video_id'] = $videoId;
-            }
-
-            $normalized[] = $entry;
+            throw $exception;
         }
 
-        return json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]';
+        return [
+            'json' => json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]',
+            'stored_paths' => $storedPaths,
+            'retained_paths' => array_values(array_unique($retainedPaths)),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extractManagedTiktokThumbnailPaths(string $rawJson): array
+    {
+        $decoded = json_decode(trim($rawJson), true);
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        $paths = [];
+        foreach ($decoded as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $path = trim((string) ($item['thumbnail_path'] ?? ''));
+            if (
+                $path !== '' &&
+                ! str_contains($path, '..') &&
+                ! str_contains($path, '\\') &&
+                str_starts_with($path, self::TIKTOK_THUMBNAIL_DIR.'/')
+            ) {
+                $paths[] = $path;
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
+    /**
+     * @param  list<string>  $previousPaths
+     */
+    private function isAllowedManagedThumbnailPath(string $path, array $previousPaths): bool
+    {
+        if ($path === '' || str_contains($path, '..') || str_contains($path, '\\')) {
+            return false;
+        }
+
+        if (! str_starts_with($path, self::TIKTOK_THUMBNAIL_DIR.'/')) {
+            return false;
+        }
+
+        return in_array($path, $previousPaths, true);
+    }
+
+    private function isSafeThumbnailUrl(string $url): bool
+    {
+        if ($url === '' || str_starts_with($url, '//')) {
+            return false;
+        }
+
+        return (bool) preg_match('/^(https?:\/\/|\/)/i', $url);
     }
 
     /**

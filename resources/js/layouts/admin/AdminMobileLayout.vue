@@ -78,7 +78,7 @@ const isActive = (item) => {
 </script>
 
 <template>
-    <div class="h-screen h-dvh overflow-hidden flex flex-col bg-surface-container text-on-surface">
+    <div class="relative h-screen h-dvh overflow-hidden flex flex-col bg-surface-container text-on-surface">
         <!-- STICKY PWA TOP BAR -->
         <header class="shrink-0 z-20 h-14 bg-surface border-b border-border px-4 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -124,7 +124,7 @@ const isActive = (item) => {
         </header>
 
         <!-- MAIN CONTENT (AREA SCROLL UTAMA) -->
-        <main scroll-region class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pt-5 pb-6 flex flex-col gap-6">
+        <main scroll-region class="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pt-5 pb-6 flex flex-col gap-6">
             <slot />
         </main>
 

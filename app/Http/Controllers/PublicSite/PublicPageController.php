@@ -16,15 +16,11 @@ class PublicPageController extends Controller
 {
     public function home(): Response
     {
-        $hasServiceTables = Schema::hasTable('service_categories') && Schema::hasTable('services');
-        $hasIsFeaturedColumn = $hasServiceTables && Schema::hasColumn('services', 'is_featured');
-
-        $categories = $hasServiceTables
+        $categories = (Schema::hasTable('service_categories') && Schema::hasTable('services'))
             ? ServiceCategory::query()
                 ->where('is_active', true)
                 ->with(['services' => function ($query): void {
                     $query->where('is_active', true)
-                        ->with('primaryPricing')
                         ->orderBy('sort_order')
                         ->orderBy('id');
                 }])
@@ -45,62 +41,28 @@ class PublicPageController extends Controller
                 ->all()
             : [];
 
-        $featuredServices = [];
-        if ($hasServiceTables) {
-            $featuredLimit = 3;
-            $featuredCandidates = collect();
-
-            if ($hasIsFeaturedColumn) {
-                $featuredCandidates = Service::query()
-                    ->where('is_active', true)
-                    ->where('is_featured', true)
-                    ->whereHas('category', fn ($query) => $query->where('is_active', true))
-                    ->with(['category:id,name,slug', 'primaryPricing'])
-                    ->inRandomOrder()
-                    ->limit($featuredLimit)
-                    ->get();
-            }
-
-            $remainingSlots = $featuredLimit - $featuredCandidates->count();
-
-            if ($remainingSlots > 0) {
-                $randomFallback = Service::query()
-                    ->where('is_active', true)
-                    ->whereHas('category', fn ($query) => $query->where('is_active', true))
-                    ->when(
-                        $featuredCandidates->isNotEmpty(),
-                        fn ($query) => $query->whereNotIn('id', $featuredCandidates->pluck('id')->all())
-                    )
-                    ->with(['category:id,name,slug', 'primaryPricing'])
-                    ->inRandomOrder()
-                    ->limit($remainingSlots)
-                    ->get();
-
-                $featuredCandidates = $featuredCandidates->concat($randomFallback);
-            }
-
-            $featuredServices = $featuredCandidates
-                ->map(fn (Service $service): array => [
-                    ...$this->transformServiceSummary($service),
-                    'category_name' => $service->category?->name ?? 'Layanan',
-                ])
-                ->values()
-                ->all();
-        }
-
-        $featuredPortfolios = Schema::hasTable('portfolio_items')
+        $publishedPortfolios = Schema::hasTable('portfolio_items')
             ? PortfolioItem::query()
                 ->published()
                 ->with('primaryMedia')
                 ->orderByDesc('is_featured')
                 ->orderBy('sort_order')
                 ->orderByDesc('id')
-                ->limit(3)
                 ->get()
                 ->map(fn (PortfolioItem $item): array => $this->transformPortfolio($item))
                 ->values()
-                ->all()
-            : [];
+            : collect();
+
+        $featuredPortfolios = $publishedPortfolios
+            ->take(3)
+            ->values()
+            ->all();
+
+        $liveWebsites = $publishedPortfolios
+            ->filter(fn (array $item): bool => in_array($item['live_status'], ['live', 'demo'], true)
+                && $item['safe_live_url'] !== '')
+            ->values()
+            ->all();
 
         $featuredDigitalProducts = Schema::hasTable('digital_products')
             ? DigitalProduct::query()
@@ -117,8 +79,8 @@ class PublicPageController extends Controller
 
         return Inertia::render('public/Home', [
             'serviceCategories' => $categories,
-            'featuredServices' => $featuredServices,
             'featuredPortfolios' => $featuredPortfolios,
+            'liveWebsites' => $liveWebsites,
             'featuredDigitalProducts' => $featuredDigitalProducts,
         ]);
     }
@@ -132,7 +94,6 @@ class PublicPageController extends Controller
                 ->where('is_active', true)
                 ->with(['services' => function ($query): void {
                     $query->where('is_active', true)
-                        ->with('primaryPricing')
                         ->withCount('formFields')
                         ->orderBy('sort_order')
                         ->orderBy('id');
@@ -168,7 +129,6 @@ class PublicPageController extends Controller
 
         $service->load([
             'category',
-            'primaryPricing',
             'formFields' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
         ]);
 
@@ -180,7 +140,6 @@ class PublicPageController extends Controller
             ->where('is_active', true)
             ->where('category_id', $service->category_id)
             ->where('id', '!=', $service->id)
-            ->with('primaryPricing')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->limit(3)
@@ -300,40 +259,20 @@ class PublicPageController extends Controller
             'fixed' => 'Harga Tetap',
             'starting_from' => 'Mulai Dari',
             'consultation' => 'Konsultasi',
-            'hide_price' => 'Konsultasi',
         ];
 
         $mode = (string) ($service->pricing_mode ?? 'consultation');
-        $formattedPrice = method_exists($service, 'formattedPrice')
-            ? (string) $service->formattedPrice()
-            : (string) ($service->formatted_price ?? '');
-
-        if ($mode === 'hide_price') {
-            $formattedPrice = 'Hubungi Studio';
-        } elseif (trim($formattedPrice) === '') {
-            $formattedPrice = 'Konsultasi';
-        }
-
-        $summary = (string) (
-            data_get($service, 'summary')
-            ?? data_get($service, 'short_description')
-            ?? data_get($service, 'description')
-            ?? ''
-        );
 
         return [
             'id' => $service->id,
             'code' => $service->code,
             'name' => $service->name,
             'slug' => $service->slug,
-            'summary' => $summary,
-            'short_description' => $summary,
+            'summary' => (string) (data_get($service, 'summary') ?? data_get($service, 'short_description') ?? data_get($service, 'description') ?? ''),
             'pricing_mode' => $mode,
             'pricing_mode_label' => $pricingModeLabels[$mode] ?? 'Konsultasi',
-            'formatted_price' => $formattedPrice,
-            'price_display' => $formattedPrice,
-            'is_price_visible' => $mode !== 'hide_price' && (bool) ($service->is_price_visible ?? true),
-            'is_featured' => (bool) ($service->is_featured ?? false),
+            'formatted_price' => $service->formatted_price,
+            'is_price_visible' => (bool) ($service->is_price_visible ?? true),
             'form_fields_count' => (int) ($service->form_fields_count ?? 0),
         ];
     }
@@ -343,22 +282,55 @@ class PublicPageController extends Controller
      */
     private function transformPortfolio(PortfolioItem $item): array
     {
-        $clientType = (string) ($item->client_type ?? '');
-        $description = (string) ($item->description ?? '');
+        $liveStatusLabels = [
+            'live' => 'Live',
+            'demo' => 'Live Demo',
+            'internal' => 'Sistem Internal',
+        ];
+
+        $status = strtolower(trim((string) (data_get($item, 'live_status') ?? 'none')));
+        $safeLiveUrl = $this->sanitizeExternalUrl(
+            in_array($status, ['live', 'demo'], true)
+                ? (string) (data_get($item, 'live_url') ?? '')
+                : ''
+        );
+
+        $liveDomain = '';
+        if ($safeLiveUrl !== '') {
+            $host = (string) (parse_url($safeLiveUrl, PHP_URL_HOST) ?? '');
+            $liveDomain = preg_replace('/^www\./i', '', $host) ?? '';
+        }
 
         return [
             'id' => $item->id,
             'title' => $item->title,
             'slug' => $item->slug,
             'category' => $item->category,
-            'client_type' => $clientType,
-            'client_segment' => $clientType,
-            'description' => $description,
-            'summary' => $description,
+            'client_type' => $item->client_type ?? '',
+            'description' => $item->description ?? '',
             'project_year' => $item->project_year,
             'is_featured' => (bool) $item->is_featured,
             'cover_url' => $item->cover_url,
+            'live_status' => $status,
+            'live_status_label' => $liveStatusLabels[$status] ?? '',
+            'safe_live_url' => $safeLiveUrl,
+            'live_domain' => $liveDomain,
         ];
+    }
+
+    private function sanitizeExternalUrl(string $url): string
+    {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        $scheme = strtolower((string) (parse_url($trimmed, PHP_URL_SCHEME) ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return '';
+        }
+
+        return filter_var($trimmed, FILTER_VALIDATE_URL) ? $trimmed : '';
     }
 
     /**

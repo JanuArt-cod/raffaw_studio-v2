@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Inquiry;
+use App\Models\PortfolioItem;
 use App\Models\Service;
 use Database\Seeders\PublicShowcaseSeeder;
 use Database\Seeders\ServiceCatalogSeeder;
@@ -28,6 +29,7 @@ class PublicWebsiteAndInquiryTest extends TestCase
                 ->component('public/Home')
                 ->has('serviceCategories', 4)
                 ->has('featuredPortfolios')
+                ->has('liveWebsites', 0)
                 ->has('featuredDigitalProducts')
             );
 
@@ -158,6 +160,89 @@ class PublicWebsiteAndInquiryTest extends TestCase
         $inquiry = Inquiry::firstOrFail();
         $this->assertSame($customer->id, $inquiry->customer_id);
         $this->assertSame(Inquiry::MATCH_LINKED, $inquiry->customer_match_status);
+    }
+
+    public function test_home_receives_live_websites_with_safe_live_url_and_sanitizes_internal_items(): void
+    {
+        $this->seed(SiteSettingSeeder::class);
+        $this->seed(ServiceCatalogSeeder::class);
+
+        $internalItem = PortfolioItem::create([
+            'title' => 'Dashboard Internal Klien',
+            'slug' => 'dashboard-internal-klien',
+            'category' => 'Pengembangan Sistem',
+            'client_type' => 'Perusahaan',
+            'description' => 'Sistem privat internal.',
+            'live_url' => 'https://internal.klien.test',
+            'live_status' => PortfolioItem::LIVE_STATUS_INTERNAL,
+            'project_year' => 2026,
+            'sort_order' => 1,
+            'is_featured' => true,
+            'is_published' => true,
+        ]);
+
+        $liveItem = PortfolioItem::create([
+            'title' => 'Portal Sekolah Aktif',
+            'slug' => 'portal-sekolah-aktif',
+            'category' => 'Pengembangan Sistem',
+            'client_type' => 'Sekolah',
+            'description' => 'Website aktif produksi.',
+            'live_url' => 'https://www.contoh-klien.test/aplikasi',
+            'live_status' => PortfolioItem::LIVE_STATUS_LIVE,
+            'project_year' => 2026,
+            'sort_order' => 2,
+            'is_featured' => true,
+            'is_published' => true,
+        ]);
+
+        $demoItem = PortfolioItem::create([
+            'title' => 'Sandbox Demo Inventaris',
+            'slug' => 'sandbox-demo-inventaris',
+            'category' => 'Pengembangan Sistem',
+            'client_type' => 'UMKM',
+            'description' => 'Prototipe interaktif.',
+            'live_url' => 'https://demo.raffawstudio.test',
+            'live_status' => PortfolioItem::LIVE_STATUS_DEMO,
+            'project_year' => 2026,
+            'sort_order' => 3,
+            'is_featured' => false,
+            'is_published' => true,
+        ]);
+
+        PortfolioItem::create([
+            'title' => 'Situs Draf Belum Terbit',
+            'slug' => 'situs-draf-belum-terbit',
+            'category' => 'Pengembangan Sistem',
+            'live_url' => 'https://draf-live.test',
+            'live_status' => PortfolioItem::LIVE_STATUS_LIVE,
+            'project_year' => 2026,
+            'sort_order' => 0,
+            'is_featured' => true,
+            'is_published' => false,
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('public/Home')
+                ->has('liveWebsites', 2)
+                ->where('liveWebsites.0.id', $liveItem->id)
+                ->where('liveWebsites.0.live_status', PortfolioItem::LIVE_STATUS_LIVE)
+                ->where('liveWebsites.0.live_status_label', 'Live')
+                ->where('liveWebsites.0.safe_live_url', 'https://www.contoh-klien.test/aplikasi')
+                ->where('liveWebsites.0.live_domain', 'contoh-klien.test')
+                ->where('liveWebsites.1.id', $demoItem->id)
+                ->where('liveWebsites.1.live_status', PortfolioItem::LIVE_STATUS_DEMO)
+                ->where('liveWebsites.1.live_status_label', 'Live Demo')
+                ->where('liveWebsites.1.safe_live_url', 'https://demo.raffawstudio.test')
+                ->where('liveWebsites.1.live_domain', 'demo.raffawstudio.test')
+                ->has('featuredPortfolios', 3)
+                ->where('featuredPortfolios.0.id', $internalItem->id)
+                ->where('featuredPortfolios.0.live_status', PortfolioItem::LIVE_STATUS_INTERNAL)
+                ->where('featuredPortfolios.0.live_status_label', 'Sistem Internal')
+                ->where('featuredPortfolios.0.safe_live_url', fn ($value): bool => $value === null || $value === '')
+                ->where('featuredPortfolios.0.live_domain', fn ($value): bool => $value === null || $value === '')
+            );
     }
 
     /**

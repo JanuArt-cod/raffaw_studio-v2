@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { useViewportLayout } from '../../composables/useViewportLayout';
 import PublicDesktopLayout from '../../layouts/public/PublicDesktopLayout.vue';
@@ -27,12 +27,75 @@ const searchQuery = ref('');
 const onlyLiveDemo = ref(false);
 const inspectedPortfolio = ref(null);
 const failedImages = ref({});
+const enabledLiveFrames = ref({});
 
 const categoryTabs = computed(() => ['Semua', ...props.categories]);
 
-const isExternalLive = (item) =>
-    Boolean(item?.safe_live_url) &&
-    (item?.live_status === 'live' || item?.live_status === 'demo');
+const getSafeLiveUrl = (item) => {
+    if (item?.live_status !== 'live' && item?.live_status !== 'demo') {
+        return '';
+    }
+
+    const raw = String(item?.safe_live_url || item?.live_url || '').trim();
+    if (!raw) {
+        return '';
+    }
+
+    try {
+        const parsed = new URL(raw);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+            ? parsed.href
+            : '';
+    } catch {
+        return '';
+    }
+};
+
+const isExternalLive = (item) => Boolean(getSafeLiveUrl(item));
+
+const getLiveDomain = (item) => {
+    if (item?.live_domain) {
+        return item.live_domain;
+    }
+
+    const url = getSafeLiveUrl(item);
+    if (!url) {
+        return '';
+    }
+
+    try {
+        return new URL(url).hostname.replace(/^www\./i, '');
+    } catch {
+        return '';
+    }
+};
+
+const getLiveStatusLabel = (item) => {
+    if (item?.live_status_label) {
+        return item.live_status_label;
+    }
+    if (item?.live_status === 'live') {
+        return 'Live';
+    }
+    if (item?.live_status === 'demo') {
+        return 'Live Demo';
+    }
+    if (item?.live_status === 'internal') {
+        return 'Sistem Internal';
+    }
+
+    return '';
+};
+
+const showLiveIframe = (item, key) =>
+    isExternalLive(item) && Boolean(enabledLiveFrames.value[key]);
+
+const togglePreviewMode = (key) => {
+    enabledLiveFrames.value = {
+        ...enabledLiveFrames.value,
+        [key]: !enabledLiveFrames.value[key],
+    };
+};
 
 const liveDemoCount = computed(
     () => props.portfolios.filter((item) => isExternalLive(item)).length
@@ -76,8 +139,8 @@ const filteredPortfolios = computed(() => {
             item.category.toLowerCase().includes(query) ||
             (item.client_type || '').toLowerCase().includes(query) ||
             (item.description || '').toLowerCase().includes(query) ||
-            (item.live_domain || '').toLowerCase().includes(query) ||
-            (item.live_status_label || '').toLowerCase().includes(query)
+            getLiveDomain(item).toLowerCase().includes(query) ||
+            getLiveStatusLabel(item).toLowerCase().includes(query)
         );
     });
 });
@@ -96,6 +159,20 @@ const markImageFailed = (key) => {
 };
 
 const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
+
+const handleKeydown = (event) => {
+    if (event.key === 'Escape' && inspectedPortfolio.value) {
+        inspectedPortfolio.value = null;
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <template>
@@ -212,42 +289,69 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                 <span class="w-1.5 h-1.5 rounded-full border border-outline" />
                             </span>
                             <span class="font-mono text-[11px] text-secondary truncate ml-1">
-                                {{ item.live_domain || 'website-aktif' }}
+                                {{ getLiveDomain(item) || 'website-aktif' }}
                             </span>
                         </div>
-                        <span
-                            class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
-                            :class="liveStatusBadgeClass(item.live_status)"
-                        >
-                            {{ item.live_status_label }}
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button
+                                type="button"
+                                class="px-1.5 py-0.5 rounded-xs border border-border bg-surface-container font-mono text-[10px] text-secondary hover:border-deep-black hover:text-on-surface"
+                                :title="showLiveIframe(item, `m-${item.id}`) ? 'Tampilkan gambar sampul' : 'Tampilkan live website'"
+                                @click.stop="togglePreviewMode(`m-${item.id}`)"
+                            >
+                                {{ showLiveIframe(item, `m-${item.id}`) ? 'Sampul' : 'Live' }}
+                            </button>
+                            <span
+                                class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                :class="liveStatusBadgeClass(item.live_status)"
+                            >
+                                {{ getLiveStatusLabel(item) }}
+                            </span>
+                        </div>
                     </div>
 
-                    <div
-                        class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
-                        @click="inspectedPortfolio = item"
-                    >
+                    <div class="relative raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container overflow-hidden flex items-center justify-center">
                         <img
                             v-if="hasValidImage(item.cover_url, `m-${item.id}`)"
                             :src="item.cover_url"
                             :alt="item.title"
                             :class="[
-                                'w-full h-full object-cover grayscale',
+                                'absolute inset-0 z-0 w-full h-full object-cover grayscale',
                                 isExternalLive(item) ? 'object-top' : '',
                             ]"
                             @error="markImageFailed(`m-${item.id}`)"
                         >
                         <div
                             v-else
-                            class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-muted p-4 text-center"
+                            class="z-0 w-full h-full flex flex-col items-center justify-center gap-1.5 text-muted p-4 text-center"
                         >
                             <span class="material-symbols-outlined text-[28px]" aria-hidden="true">
                                 {{ isExternalLive(item) ? 'language' : 'photo_library' }}
                             </span>
                             <span class="font-mono text-label-sm uppercase">
-                                {{ item.live_domain || item.category }}
+                                {{ getLiveDomain(item) || item.category }}
                             </span>
                         </div>
+
+                        <iframe
+                            v-if="showLiveIframe(item, `m-${item.id}`)"
+                            :src="getSafeLiveUrl(item)"
+                            :title="`Pratinjau langsung ${item.title}`"
+                            loading="lazy"
+                            referrerpolicy="no-referrer"
+                            sandbox="allow-scripts allow-same-origin"
+                            tabindex="-1"
+                            aria-hidden="true"
+                            class="absolute top-0 left-0 z-[1] border-0 pointer-events-none grayscale"
+                            style="width: 400%; height: 400%; transform: scale(0.25); transform-origin: top left;"
+                        />
+
+                        <button
+                            type="button"
+                            :aria-label="`Lihat detail ${item.title}`"
+                            class="absolute inset-0 z-10 cursor-pointer bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                            @click="inspectedPortfolio = item"
+                        />
                     </div>
 
                     <div class="p-4 flex flex-col gap-2.5">
@@ -268,7 +372,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                             >
                                 {{
                                     item.live_status === 'internal'
-                                        ? item.live_status_label || 'Sistem Internal'
+                                        ? getLiveStatusLabel(item) || 'Sistem Internal'
                                         : item.is_featured
                                             ? 'Pilihan'
                                             : 'Karya Studio'
@@ -276,11 +380,17 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                             </span>
                         </div>
 
-                        <h2 class="font-headline text-title-lg text-on-surface">
-                            {{ item.title }}
-                        </h2>
+                        <button
+                            type="button"
+                            class="text-left hover:underline"
+                            @click="inspectedPortfolio = item"
+                        >
+                            <h2 class="font-headline text-title-lg text-on-surface">
+                                {{ item.title }}
+                            </h2>
+                        </button>
 
-                        <p v-if="item.description" class="font-body text-body-sm text-secondary">
+                        <p v-if="item.description" class="font-body text-body-sm text-secondary line-clamp-3">
                             {{ item.description }}
                         </p>
 
@@ -306,7 +416,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                 </button>
                                 <a
                                     v-if="isExternalLive(item)"
-                                    :href="item.safe_live_url"
+                                    :href="getSafeLiveUrl(item)"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="inline-flex items-center gap-1 min-h-[40px] px-3 bg-primary text-on-primary rounded-sm font-label text-label-sm"
@@ -465,56 +575,83 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                             <span class="w-1.5 h-1.5 rounded-full border border-outline" />
                                         </span>
                                         <span class="font-mono text-[11px] text-secondary truncate ml-1">
-                                            {{ item.live_domain || 'website-aktif' }}
+                                            {{ getLiveDomain(item) || 'website-aktif' }}
                                         </span>
                                     </div>
-                                    <span
-                                        class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
-                                        :class="liveStatusBadgeClass(item.live_status)"
-                                    >
-                                        {{ item.live_status_label }}
-                                    </span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                            type="button"
+                                            class="px-1.5 py-0.5 rounded-xs border border-border bg-surface-container font-mono text-[10px] text-secondary hover:border-deep-black hover:text-on-surface"
+                                            :title="showLiveIframe(item, `d-${item.id}`) ? 'Tampilkan gambar sampul' : 'Tampilkan live website'"
+                                            @click.stop="togglePreviewMode(`d-${item.id}`)"
+                                        >
+                                            {{ showLiveIframe(item, `d-${item.id}`) ? 'Sampul' : 'Live' }}
+                                        </button>
+                                        <span
+                                            class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
+                                            :class="liveStatusBadgeClass(item.live_status)"
+                                        >
+                                            {{ getLiveStatusLabel(item) }}
+                                        </span>
+                                    </div>
                                 </div>
 
-                                <div
-                                    class="raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container flex items-center justify-center cursor-pointer"
-                                    @click="inspectedPortfolio = item"
-                                >
+                                <div class="relative raffaw-img-frame aspect-[4/3] border-b border-border bg-surface-container overflow-hidden flex items-center justify-center">
                                     <img
                                         v-if="hasValidImage(item.cover_url, `d-${item.id}`)"
                                         :src="item.cover_url"
                                         :alt="item.title"
                                         :class="[
-                                            'w-full h-full object-cover grayscale',
+                                            'absolute inset-0 z-0 w-full h-full object-cover grayscale',
                                             isExternalLive(item) ? 'object-top' : '',
                                         ]"
                                         @error="markImageFailed(`d-${item.id}`)"
                                     >
                                     <div
                                         v-else
-                                        class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted p-6 text-center"
+                                        class="z-0 w-full h-full flex flex-col items-center justify-center gap-2 text-muted p-6 text-center"
                                     >
                                         <span class="material-symbols-outlined text-[32px]" aria-hidden="true">
                                             {{ isExternalLive(item) ? 'language' : 'photo_library' }}
                                         </span>
                                         <span class="font-mono text-label-sm uppercase">
-                                            {{ item.live_domain || item.category }}
+                                            {{ getLiveDomain(item) || item.category }}
                                         </span>
                                     </div>
 
-                                    <span
-                                        v-if="!isExternalLive(item) && item.live_status === 'internal'"
-                                        class="absolute top-3 right-3 px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider"
-                                        :class="liveStatusBadgeClass('internal')"
+                                    <iframe
+                                        v-if="showLiveIframe(item, `d-${item.id}`)"
+                                        :src="getSafeLiveUrl(item)"
+                                        :title="`Pratinjau langsung ${item.title}`"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer"
+                                        sandbox="allow-scripts allow-same-origin"
+                                        tabindex="-1"
+                                        aria-hidden="true"
+                                        class="absolute top-0 left-0 z-[1] border-0 pointer-events-none grayscale"
+                                        style="width: 400%; height: 400%; transform: scale(0.25); transform-origin: top left;"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        :aria-label="`Lihat detail ${item.title}`"
+                                        class="absolute inset-0 z-10 cursor-pointer bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                                        @click="inspectedPortfolio = item"
                                     >
-                                        {{ item.live_status_label || 'Sistem Internal' }}
-                                    </span>
+                                        <span
+                                            class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
+                                        >
+                                            <span>Pratinjau</span>
+                                            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span>
+                                        </span>
+                                    </button>
 
                                     <span
-                                        class="raffaw-img-badge absolute bottom-3 right-3 inline-flex items-center gap-1 bg-pure-black text-pure-white px-2.5 py-1 rounded-xs font-mono text-label-sm uppercase tracking-wider"
+                                        v-if="!isExternalLive(item) && item.live_status === 'internal'"
+                                        class="absolute top-3 right-3 z-20 px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider pointer-events-none"
+                                        :class="liveStatusBadgeClass('internal')"
                                     >
-                                        <span>Pratinjau</span>
-                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_outward</span>
+                                        {{ getLiveStatusLabel(item) || 'Sistem Internal' }}
                                     </span>
                                 </div>
 
@@ -536,11 +673,17 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                         </span>
                                     </div>
 
-                                    <h2 class="font-title text-title-lg text-on-surface">
-                                        {{ item.title }}
-                                    </h2>
+                                    <button
+                                        type="button"
+                                        class="text-left hover:underline"
+                                        @click="inspectedPortfolio = item"
+                                    >
+                                        <h2 class="font-title text-title-lg text-on-surface">
+                                            {{ item.title }}
+                                        </h2>
+                                    </button>
 
-                                    <p v-if="item.description" class="font-body text-body-sm text-secondary">
+                                    <p v-if="item.description" class="font-body text-body-sm text-secondary line-clamp-3">
                                         {{ item.description }}
                                     </p>
                                 </div>
@@ -560,7 +703,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
 
                                 <a
                                     v-if="isExternalLive(item)"
-                                    :href="item.safe_live_url"
+                                    :href="getSafeLiveUrl(item)"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-on-primary rounded-sm font-label text-label-sm hover:bg-secondary transition-colors duration-state-change shrink-0"
@@ -604,7 +747,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
             </section>
         </div>
 
-        <!-- Case Study Detail Modal with Transition -->
+        <!-- Case Study Detail Modal (Gambar Sampul Utuh + Deskripsi + Tombol Tertarik) -->
         <Transition name="raffaw-modal">
             <div
                 v-if="inspectedPortfolio"
@@ -615,7 +758,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                 @click.self="inspectedPortfolio = null"
             >
                 <div class="raffaw-modal-dialog bg-surface border-2 border-deep-black rounded-sm max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col">
-                    <div class="px-6 py-4 border-b border-border bg-surface-container flex items-center justify-between gap-4">
+                    <div class="shrink-0 sticky top-0 z-10 px-6 py-4 border-b border-border bg-surface-container flex items-center justify-between gap-4">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="font-mono text-mono-sm text-muted uppercase truncate">
                                 {{ inspectedPortfolio.category }}
@@ -624,11 +767,11 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                 </template>
                             </span>
                             <span
-                                v-if="inspectedPortfolio.live_status_label"
+                                v-if="getLiveStatusLabel(inspectedPortfolio)"
                                 class="px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase tracking-wider shrink-0"
                                 :class="liveStatusBadgeClass(inspectedPortfolio.live_status)"
                             >
-                                {{ inspectedPortfolio.live_status_label }}
+                                {{ getLiveStatusLabel(inspectedPortfolio) }}
                             </span>
                         </div>
                         <button
@@ -643,7 +786,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                     <!-- Mini Browser Header di dalam modal untuk Live / Demo -->
                     <div
                         v-if="isExternalLive(inspectedPortfolio)"
-                        class="px-4 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
+                        class="shrink-0 px-4 py-2 border-b border-border bg-surface flex items-center justify-between gap-2"
                     >
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="flex items-center gap-1 shrink-0" aria-hidden="true">
@@ -652,27 +795,25 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                                 <span class="w-1.5 h-1.5 rounded-full border border-outline" />
                             </span>
                             <span class="font-mono text-mono-sm text-secondary truncate ml-1">
-                                {{ inspectedPortfolio.live_domain }}
+                                {{ getLiveDomain(inspectedPortfolio) }}
                             </span>
                         </div>
                     </div>
 
+                    <!-- Gambar Sampul Utuh -->
                     <div
                         v-if="hasValidImage(inspectedPortfolio.cover_url, `modal-${inspectedPortfolio.id}`)"
-                        class="aspect-[16/9] border-b border-border bg-surface-container overflow-hidden"
+                        class="shrink-0 w-full aspect-[16/9] border-b border-border bg-surface-container flex items-center justify-center overflow-hidden p-2"
                     >
                         <img
                             :src="inspectedPortfolio.cover_url"
-                            :alt="inspectedPortfolio.title"
-                            :class="[
-                                'w-full h-full object-cover',
-                                isExternalLive(inspectedPortfolio) ? 'object-top' : '',
-                            ]"
+                            :alt="`Sampul ${inspectedPortfolio.title}`"
+                            class="w-full h-full object-contain"
                             @error="markImageFailed(`modal-${inspectedPortfolio.id}`)"
                         >
                     </div>
 
-                    <div class="p-6 flex flex-col gap-4">
+                    <div class="shrink-0 p-6 flex flex-col gap-4">
                         <div class="flex flex-col gap-1">
                             <span v-if="inspectedPortfolio.client_type" class="font-label text-label-sm text-muted uppercase">
                                 Segmen Klien: {{ inspectedPortfolio.client_type }}
@@ -682,7 +823,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                             </h3>
                         </div>
 
-                        <p class="font-body text-body-md text-secondary">
+                        <p class="font-body text-body-md text-secondary whitespace-pre-line">
                             {{ inspectedPortfolio.description || 'Studi kasus pengerjaan proyek terpadu oleh Raffaw Studio.' }}
                         </p>
 
@@ -706,7 +847,7 @@ const hasValidImage = (url, key) => Boolean(url) && !failedImages.value[key];
                             </button>
                             <a
                                 v-if="isExternalLive(inspectedPortfolio)"
-                                :href="inspectedPortfolio.safe_live_url"
+                                :href="getSafeLiveUrl(inspectedPortfolio)"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 border border-deep-black bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container"

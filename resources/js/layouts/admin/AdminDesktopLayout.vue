@@ -144,7 +144,7 @@ const isActive = (item) => {
 </script>
 
 <template>
-    <div class="h-screen h-dvh overflow-hidden flex bg-surface-container text-on-surface">
+    <div class="relative h-screen h-dvh overflow-hidden flex bg-surface-container text-on-surface">
         <!-- PERSISTENT ADMIN SIDEBAR NAVIGATION (TERKUNCI) -->
         <aside class="w-64 shrink-0 h-full bg-surface-inverse text-on-surface-inverse border-r border-dark-gray flex flex-col justify-between">
             <!-- Sidebar Brand -->
@@ -292,7 +292,7 @@ const isActive = (item) => {
             <main
                 ref="mainContentRef"
                 scroll-region
-                class="admin-desktop-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-8 pt-7 pb-12 space-y-6"
+                class="relative admin-desktop-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-8 pt-7 pb-12 space-y-6"
             >
                 <slot />
             </main>
